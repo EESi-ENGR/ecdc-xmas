@@ -1011,7 +1011,10 @@ async function pageAdmin() {
       <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)"><span>Winner must be present in the venue: <b>${st.requirePresent ? 'ON' : 'OFF'}</b><br><span class="mute">${st.requirePresent ? 'If the winner is not there, tap Not present: the person is removed and the prize is drawn again.' : 'An absent winner keeps the prize and claims it later at SCM.'}</span></span>
       <button type="button" id="gpres" class="sm ghost" style="width:110px;flex:none;margin:0">${st.requirePresent ? 'Turn off' : 'Turn on'}</button></div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)"><span>Sound on the projector display: <b>${st.sound ? 'ON' : 'OFF'}</b><br><span class="mute">Drumroll while the names spin and a fanfare for the winner. After you open the display window, click once anywhere in it so the browser allows sound.</span></span>
-      <button type="button" id="gsnd" class="sm ghost" style="width:110px;flex:none;margin:0">${st.sound ? 'Turn off' : 'Turn on'}</button></div></div>
+      <button type="button" id="gsnd" class="sm ghost" style="width:110px;flex:none;margin:0">${st.sound ? 'Turn off' : 'Turn on'}</button></div>
+      <div style="padding:12px 0;border-top:1px solid var(--line)"><b>Projector display</b><br><span class="mute">Open it in its own window, drag it to the second screen and press F11. It is ready now and shows the draw as it happens. Do not put the control panel on the projector.</span><br>
+      <a href="${esc(board)}" target="_blank" rel="noopener"><button type="button" class="ghost sm" style="margin-top:8px">Open projector display</button></a>
+      <button type="button" class="ghost sm" data-copy="${esc(board)}" style="margin-top:8px">Copy display link</button></div></div>
     ${st.locked ? `<div class="card noprint"><h2>Draw</h2>
       <div class="gstage"><div class="gk">${lastWon ? 'Winner of ' + esc(lastWon.prize) + (st.next ? ' · next: ' + esc(st.next.prize) : '') : st.next ? 'Next: ' + esc(st.next.prize) : 'All prizes drawn'}</div>
         <div class="greel ${lastWon ? 'win' : ''}" id="greel">${lastWon ? grandWinnerHtml(lastWon) : 'Ready'}</div></div>
