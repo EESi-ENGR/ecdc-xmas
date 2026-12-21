@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECDC Christmas Party 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+/* VOICE festive but tidy: a party program card, not a dashboard toy
+   IDEA a printed Christmas-party ticket / scorecard
+   COLOUR pine #0f3d2e, berry red #b3122e, gold #d9a520 on warm white
+   TYPE DM Serif Display titles, DM Sans body
+   LAYOUT one calm column on phones; results page is a wide grid */
+:root{--pine:#0B1F3F;--red:#b3122e;--gold:#F2AE00;--bg:#FFF8E6;--card:#fff;--ink:#0B1F3F;--mute:#5b6b85;--line:#eadfc2;--ok:#1d5c3a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'DM Sans',system-ui,sans-serif}
+header{background:#fff;color:var(--pine);padding:14px 18px;border-bottom:8px solid var(--gold);display:flex;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:0 2px 0 rgba(0,0,0,.04)}
+header img{height:54px;width:auto;flex:none}
+header small{color:var(--mute);display:block}
+h1{font:400 28px/1.1 'DM Serif Display',serif;margin:2px 0 0;color:var(--pine)}
+h2{font:400 22px/1.2 'DM Serif Display',serif;margin:0 0 10px}
+main{max-width:560px;margin:18px auto 40px;padding:0 14px;position:relative}
+main.wide{max-width:1200px}
+.demo{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;background:var(--gold);color:#1d1d1b;font-size:14px;padding:8px 12px 20px}
+.demo[hidden]{display:none}
+.demo a{color:#1d1d1b;font-weight:700;padding:6px 2px}.demo a.on{text-decoration:underline;text-underline-offset:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 2px 0 rgba(0,0,0,.03)}
+label{display:block;font-weight:500;margin:12px 0 6px}
+input[type=text],input[type=number]{width:100%;font:16px 'DM Sans',sans-serif;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+button{font:700 16px 'DM Sans',sans-serif;min-height:48px;padding:0 18px;border:0;border-radius:10px;background:var(--red);color:#fff;cursor:pointer;width:100%;margin-top:16px}
+button.ghost{background:transparent;color:var(--pine);border:1.5px solid var(--pine)}
+button:disabled{opacity:.5}
+.msg{padding:12px;border-radius:10px;margin-top:12px;display:none}
+.msg.err{display:block;background:#fbe9ec;color:#8a0f24}
+.msg.ok{display:block;background:#e6f2ec;color:var(--ok)}
+.mute{color:var(--mute);font-size:14px}
+.opt{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:10px;padding:12px;margin:8px 0;cursor:pointer;min-height:48px}
+.opt input{width:20px;height:20px;accent-color:var(--red)}
+.opt.sel{border-color:var(--red);background:#fdf3f4}
+.done{background:#e6f2ec;border-radius:10px;padding:10px 12px;color:var(--ok)}
+.big{font:400 52px/1 'DM Serif Display',serif;color:var(--red)}
+.crit{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:40px;min-height:40px;margin:0;padding:0;background:var(--pine)}
+.step input{text-align:center;padding:8px 2px}
+.total{display:flex;justify-content:space-between;font-weight:700;padding-top:10px;border-top:2px solid var(--ink);margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px}
+.stat{display:flex;gap:28px;flex-wrap:wrap}
+.stat b{display:block;font:400 40px/1 'DM Serif Display',serif;color:var(--pine)}
+.row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;margin:8px 0}
+.bar{grid-column:2/4;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pine)}
+.row.r1 .bar i{background:var(--gold)}
+.rank{font-weight:700;color:var(--mute)}
+.r1 .rank{color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{white-space:normal;vertical-align:bottom;font-size:13px}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;margin:3px;background:#f1eee7}
+.pill.ok{background:#e6f2ec;color:var(--ok)}
+.pill.tie{background:#fbe9ec;color:#8a0f24;font-weight:700}
+.qrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.qr{text-align:center}
+.qr div{display:inline-block;padding:10px;background:#fff}
+.jcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.jcard{border:2px dashed var(--pine);border-radius:12px;padding:14px;text-align:center;background:#fff;break-inside:avoid}
+.jcard h3{font:400 18px 'DM Serif Display',serif;margin:6px 0 2px}
+.winner{text-align:center;padding:20px 0}
+.winner .big{font-size:44px;color:var(--pine)}
+code{overflow-wrap:anywhere;font-size:12px;user-select:all}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.tab{width:auto;margin:0;min-height:44px;background:#fff;color:var(--pine);border:1.5px solid var(--pine)}
+.tab.on{background:var(--pine);color:#fff}
+.optrow{display:flex;gap:10px;flex-wrap:wrap}
+.optb{width:auto;margin:0;min-height:44px;background:#fff;color:var(--pine);border:1.5px solid var(--pine)}
+.optb.on{background:var(--pine);color:#fff}
+button.sm{width:auto;min-height:36px;margin:8px 8px 0 0;font-size:14px}
+.qrrow{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.qrbox{display:inline-block;padding:8px;background:#fff}
+.tp[hidden]{display:none}
+.plist{max-height:280px;overflow:auto;border:1.5px solid var(--line);border-radius:10px;margin-top:8px;background:#fff}
+.pitem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;min-height:48px}
+.pitem:last-child{border-bottom:0}
+.pitem small{color:var(--mute);display:block}
+.pitem.on{background:#fdf3f4;box-shadow:inset 4px 0 0 var(--red)}
+.pitem.dis{opacity:.35;pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{background:var(--pine);color:#fff;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
+.gen{display:flex;gap:10px;margin:6px 0}.gen label{flex:1;margin:0}
+select{width:100%;font:16px 'DM Sans',sans-serif;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input[type=search]{width:100%;font:16px 'DM Sans',sans-serif;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.gstage{position:relative;overflow:hidden;background:var(--pine);color:#fff;border-radius:14px;padding:22px 16px;text-align:center;margin:8px 0 4px}
+.gk{font:500 15px 'DM Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f2d98a}
+.gp{font:400 clamp(24px,4vw,40px)/1.15 'DM Serif Display',serif;margin:4px 0 6px}
+.greel{font:400 clamp(30px,6vw,64px)/1.1 'DM Serif Display',serif;min-height:1.3em;word-break:break-word;margin:6px 8px}
+.greel small{display:block;font:500 clamp(15px,2vw,24px) 'DM Sans',sans-serif;color:#dcebe3;margin-top:6px}
+.greel.spin{opacity:.85}.greel.win{color:#ffe08a}
+.gcf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gb{min-height:100vh;background:var(--pine);color:#fff;padding:22px clamp(14px,3vw,48px) 30px;margin:-12px -14px -40px}
+.gb-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:500 clamp(14px,1.6vw,20px) 'DM Sans',sans-serif;color:#dcebe3;margin-bottom:8px}
+.gb-top b{color:#f2d98a}
+.gb .gstage{background:#0b2e22;border:2px solid #d9a520;padding:clamp(18px,4vw,48px) 16px;margin:10px 0 18px}
+.gb .greel{font-size:clamp(40px,9vw,120px)}
+.gb .gp{font-size:clamp(28px,5vw,64px)}
+.gb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.gb-card{background:#14513c;border:1.5px solid #2a7a5d;border-radius:12px;padding:14px 16px}
+.gb-card small{display:block;color:#f2d98a;font:500 13px 'DM Sans',sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.gb-card b{display:block;font:400 clamp(18px,2.2vw,28px)/1.2 'DM Serif Display',serif;margin:2px 0}
+.gb-card span{color:#dcebe3;font-size:clamp(15px,1.7vw,22px)}
+.gb-card.next{border-color:#d9a520;box-shadow:0 0 0 2px #d9a520 inset}
+.gb-card.open span{color:#9fc6b6}
+.gt th,.gt td{text-align:left}.gt td:last-child,.gt th:last-child{text-align:right}
+.bd{position:fixed;inset:0;background:#FFF8E6;overflow:hidden}
+.bds{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;font-family:'DM Sans',sans-serif;color:#0B1F3F;overflow:hidden}
+.bdf{position:absolute;inset:0;pointer-events:none}
+.bdf i{position:absolute;top:-80px;font-style:normal;line-height:1;opacity:.92;animation:bdfall linear infinite;will-change:transform}
+.bdf i.w{color:#fff;text-shadow:0 0 2px #6f87a8,0 0 7px rgba(111,135,168,.85)}.bdf i.r{color:#c8102e}.bdf i.g{color:#1f8a4c}
+@keyframes bdfall{from{transform:translate(0,0) rotate(0deg)}to{transform:translate(var(--dx,0px),1220px) rotate(var(--rot,360deg))}}
+.bdh{position:absolute;left:0;top:0;right:0;height:150px;background:#fff;border-bottom:8px solid #F2AE00;display:flex;align-items:center;justify-content:space-between;padding:0 70px}
+.bdh img{height:104px;width:auto}
+.bdm{text-align:right;font:500 36px 'DM Sans',sans-serif;color:#0B1F3F}
+.bdm b{color:#b3122e;font-size:48px}
+.bdm small{display:block;font:400 24px 'DM Sans',sans-serif;color:#5b6b85}
+.bdc{position:absolute;left:80px;right:80px;top:165px;height:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.bdk{font:700 42px 'DM Sans',sans-serif;letter-spacing:.26em;color:#b3122e;min-height:52px}
+.bdp{font:400 80px/1.1 'DM Serif Display',serif;color:#0B1F3F;max-width:1720px}
+.bdn{font:400 210px/1.1 'DM Serif Display',serif;color:#0B1F3F;white-space:nowrap}
+.bdn.win{animation:bdwin .9s cubic-bezier(.2,1.4,.4,1)}
+@keyframes bdwin{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.bdu{width:0;height:10px;background:#F2AE00;border-radius:5px;margin:6px 0 10px;transition:width .8s}
+.bdu.on{width:560px}
+.bdd{font:500 56px 'DM Sans',sans-serif;color:#5b6b85;min-height:68px}
+.bdw{font:700 44px 'DM Sans',sans-serif;letter-spacing:.22em;color:#b3122e;text-transform:uppercase;opacity:0;transition:opacity .6s;min-height:54px}
+.bdw.on{opacity:1}
+.bdr{position:absolute;left:70px;right:70px;top:710px;bottom:40px;display:grid;gap:18px}
+.bdcard{background:#fff;border:3px solid #E8DFC8;border-radius:22px;padding:10px 20px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;min-width:0}
+.bdcard small{font:700 22px 'DM Sans',sans-serif;letter-spacing:.16em;color:#b3122e}
+.bdcard i{font:500 26px 'DM Sans',sans-serif;font-style:normal;color:#0B1F3F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bdcard b{font:400 42px/1.15 'DM Serif Display',serif;color:#0B1F3F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bdcard span{font:500 24px 'DM Sans',sans-serif;color:#5b6b85}
+.bdcard.open b{color:#b9bfcb}
+.bdcard.won{border-color:#0B1F3F}
+.bdcard.next{border-color:#F2AE00;background:#FFF1C9}
+.bdcard.pop{animation:bdpop .9s}
+@keyframes bdpop{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+.r2 .bdcard b{font-size:34px}.r2 .bdcard i{font-size:22px}
+.bdchip{display:none;position:absolute;right:30px;bottom:10px;background:#0B1F3F;color:#fff;font:500 22px 'DM Sans',sans-serif;padding:8px 20px;border-radius:30px}
+.r2 .bdcard.open b{display:none}
+@media print{header,.noprint{display:none}body{background:#fff}main{margin:0;max-width:none}.card{border:0;box-shadow:none}}
+#plist{display:none}
+@media print{body.printlist #plist{display:block}#plist h2{margin:0 0 4px}#plist h3{margin:16px 0 6px;font-size:14px}#plist table{width:100%;border-collapse:collapse;font-size:11px}#plist th,#plist td{border:1px solid #444;padding:5px 6px;text-align:left;vertical-align:top}#plist td.sig{min-width:130px;height:36px}#plist td.hw{height:30px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><img id="hlogo" alt="ECDC"><div><small id="sub">ECDC</small><h1 id="title">Christmas Party</h1></div></header>
+<nav id="demo" class="demo" hidden></nav>
+<main id="app"><div class="card">Loading…</div></main>
+
+<script>
+{
+const API_URL = 'https://script.google.com/macros/s/AKfycbznDPiKFrn6syyBoV2yXSZ6XgBzusKLIvbTQXkHct__sE_YR-3kCZdfC1CgtpfrgIHO/exec';
+const QP = new URLSearchParams(location.search);
+const PAGES = ['register', 'vote', 'judge', 'judgein', 'results', 'admin', 'grandboard', 'waivedboard'];
+let BOOT = {
+  page: PAGES.indexOf(QP.get('page')) >= 0 ? QP.get('page') : 'register',
+  token: QP.get('t') || '', v: QP.get('v') || '', key: QP.get('key') || '', bk: QP.get('bk') || '',
+  ty: QP.get('ty') === 'Execom' ? 'Execom' : '',
+  baseUrl: location.origin + location.pathname,
+  eventName: 'ECDC Christmas Party 2026'
+};
+/* Preview mode (?demo=1): sample data in memory, nothing is saved. */
+const DEMO = QP.has('demo');
+if (DEMO) BOOT = { page: 'register', v: '', token: 'demo-judge-1', key: 'demo', baseUrl: '', eventName: 'ECDC Christmas Party 2026' };
+const app = document.getElementById('app');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = s => app.querySelector(s);
+const url = (page, extra) => DEMO ? '#' + page : BOOT.baseUrl + '?page=' + page + (extra || '');
+
+/* Server call with automatic retry (handles busy moments when many people scan at once). */
+function call(fn, ...args) {
+  if (DEMO) return new Promise(res => setTimeout(() => res(JSON.parse(JSON.stringify(MOCK[fn](...args)))), 250));
+  return new Promise((resolve, reject) => {
+    let tries = 0;
+    const go = () => fetch(API_URL, { method: 'POST', redirect: 'follow', credentials: 'omit', body: JSON.stringify({ fn, args }) })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(j => { if (j && j.__err) throw new Error(j.__err); resolve(j ? j.r : null); })
+      .catch(err => { if (++tries < 4) setTimeout(go, 700 * tries + Math.random() * 800); else reject(err); });
+    go();
+  });
+}
+function showMsg(el, text, ok) { el.className = 'msg ' + (ok ? 'ok' : 'err'); el.textContent = text; }
+function lastId(v) { try { if (v !== undefined) localStorage.setItem('ecdc_emp_id', v); return localStorage.getItem('ecdc_emp_id') || ''; } catch (e) { return v || ''; } }
+
+const TITLES = { register: 'Attendance', vote: 'Vote for the Night', judge: 'Group Presentation Scoring', judgein: 'Judge sign-in', results: 'Live Results', admin: 'HR & IT Control Panel', grandboard: 'Grand Prize Raffle', waivedboard: "ECDC's Giveaway" };
+
+/* ---------------- Preview-mode sample backend (same rules as Code.gs) ---------------- */
+const MOCK = (() => {
+  const CATS = [['STAR_M','Star of the Night – Male','M',1,'main'],['STAR_F','Star of the Night – Female','F',1,'main'],['OUTFIT_M','Outfit of the Night – Male','M',1,'main'],['OUTFIT_F','Outfit of the Night – Female','F',1,'main'],
+    ['CONS_M','Consolation prizes – Male (pick exactly 5)','M',5,'cons'],['CONS_F','Consolation prizes – Female (pick exactly 5)','F',5,'cons']];
+  const CRIT = [{name:'Creativity and Originality',max:30},{name:'Teamwork & Participation',max:25},{name:'Quality of Performance',max:20},{name:'Relevance to Theme',max:15},{name:'Audience Impact',max:10}];
+  const GROUPS = ['Group 1','Group 2','Group 3'];
+  const JUDGES = [['demo-judge-1','Execom 1','Execom'],['demo-judge-2','Execom 1 – Spouse','Spouse'],['demo-judge-3','Guest 1','Guest']];
+  const P = (i, id, n, d, g, nk) => ({ pid: 'P000' + i, id, n, d, g, nk, tok: 'tok' + i });
+  const S = { att: [P(1,'E101','Christopher Santos','Estimating','M','Topher'), P(2,'','Christopher Santos','Instrumentation','M',''), P(3,'E103','Christopher Reyes','Projects','M','Chris'),
+      P(4,'E104','Jonalyn Cruz','HR','F','Yen'), P(5,'E105','Maria Lopez','Accounting','F',''), P(6,'E106','Ana Dela Cruz','Procurement','F','Ana'), P(7,'E107','Mark Tan','Engineering','M','')],
+    votes: [['P0001','STAR_M','P0003'],['P0002','STAR_M','P0003'],['P0001','OUTFIT_F','P0004']],
+    scores: { 'demo-judge-2': { 'Group 1': [25,20,15,12,8], 'Group 2': [28,22,18,10,5], 'Group 3': [30,24,16,10,5] } } };
+  const norm = v => String(v || '').trim().toUpperCase();
+  const ballotFor = (vid, name) => { const mine = {}; S.votes.filter(v => v[0] === vid).forEach(v => (mine[v[1]] = mine[v[1]] || []).push(v[2]));
+    return { ok: true, open: (S.flags ? S.flags.VOTING_OPEN : true), name, roster: S.att.map(p => ({ k: p.pid, n: p.n, d: p.d, g: p.g, nk: p.nk })).sort((a, b) => a.n.localeCompare(b.n)),
+      categories: CATS.map(c => ({ id: c[0], label: c[1], gender: c[2], max: c[3], kind: c[4], mine: mine[c[0]] || null })) }; };
+  const save = (vid, picks) => { const mine = {}; S.votes.filter(v => v[0] === vid).forEach(v => (mine[v[1]] = mine[v[1]] || []).push(v[2])); const next = {};
+    for (const c of CATS) { let l = picks[c[0]]; if (!l || !l.length || mine[c[0]]) continue; l = [...new Set(l)]; if (l.length > c[3]) return { ok: false, msg: c[1] + ': you can pick at most ' + c[3] + '.' };
+      for (const k of l) { const p = S.att.find(x => x.pid === k); if (!p || p.g !== c[2]) return { ok: false, msg: 'One of the picks is not valid.' }; } next[c[0]] = l; }
+    for (const g of ['M', 'F']) { const cons = next['CONS_' + g] || mine['CONS_' + g] || []; const main = [];
+      CATS.forEach(c => { if (c[4] === 'main' && c[2] === g) (next[c[0]] || mine[c[0]] || []).forEach(k => main.push(k)); });
+      const bad = cons.find(k => main.includes(k)); if (bad) return { ok: false, msg: S.att.find(x => x.pid === bad).n + ' is already your pick for Star or Outfit. Choose a different person for the consolation list.' }; }
+    let n = 0; Object.keys(next).forEach(cid => next[cid].forEach(k => { S.votes.push([vid, cid, k]); n++; })); return { ok: true, saved: n }; };
+  return {
+    register(id, name, dept, gender, nick) {
+      id = norm(id); name = String(name || '').trim(); dept = String(dept || '').trim();
+      if (!name) return { ok: false, msg: 'Please enter your full name.' }; if (!dept) return { ok: false, msg: 'Please enter your department or project.' };
+      if (gender !== 'M' && gender !== 'F') return { ok: false, msg: 'Please choose Male or Female.' };
+      const f = S.att.find(p => id ? norm(p.id) === id : (!p.id && p.n.toLowerCase() === name.toLowerCase() && p.d.toLowerCase() === dept.toLowerCase()));
+      if (f) return { ok: true, already: true, name: f.n, entry: S.att.indexOf(f) + 1, token: f.tok };
+      const i = S.att.length + 1; S.att.push(P(i, id, name, dept, gender, nick || '')); return { ok: true, already: false, name, entry: i, token: 'tok' + i };
+    },
+    lookup(q) { const p = S.att.find(x => norm(x.id) === norm(q) || x.n.toLowerCase() === String(q).trim().toLowerCase()); return p ? { ok: true, token: p.tok } : { ok: false, msg: 'You are not registered yet. Please scan the attendance QR first.' }; },
+    getBallot(t) { const p = S.att.find(x => x.tok === t); return p ? ballotFor(p.pid, p.n) : { ok: false, msg: 'We could not find your registration. Please register first.' }; },
+    castVotes(t, picks) { const p = S.att.find(x => x.tok === t); return p ? save(p.pid, picks) : { ok: false, msg: 'You are not registered yet.' }; },
+    getJudgeForm(t) { const j = JUDGES.find(x => x[0] === t); return j ? { ok: true, open: (S.flags ? S.flags.JUDGING_OPEN : true), judge: j[1], groups: GROUPS, criteria: CRIT, mine: S.scores[t] || {} } : { ok: false, msg: 'This judge link is not valid.' }; },
+    submitScores(t, sc) { S.scores[t] = sc; return { ok: true }; },
+    getJudgeBallot(t) { const j = JUDGES.find(x => x[0] === t); return j ? ballotFor('J-' + t, j[1]) : { ok: false, msg: 'This judge link is not valid.' }; },
+    castJudgeVotes(t, picks) { return JUDGES.some(x => x[0] === t) ? save('J-' + t, picks) : { ok: false, msg: 'Invalid judge link.' }; },
+    getResults() {
+      const subs = Object.entries(S.scores); const cnt = (cid) => { const m = {}; S.votes.filter(v => v[1] === cid).forEach(v => m[v[2]] = (m[v[2]] || 0) + 1);
+        return Object.entries(m).map(([k, n]) => { const p = S.att.find(x => x.pid === k); return { id: k, name: p.n, dept: p.d, votes: n }; }).sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name)); };
+      const top = { M: {}, F: {} }; CATS.forEach(c => { if (c[4] === 'main') { const l = cnt(c[0]); l.forEach(x => { if (x.votes === l[0].votes) top[c[2]][x.id] = 1; }); } });
+      return { ok: true, at: new Date().toISOString(), attendance: S.att.length, voters: new Set(S.votes.map(v => v[0])).size, criteria: CRIT,
+        categories: CATS.map(c => { let list = cnt(c[0]); let note = ''; if (c[4] === 'cons') { const b = list.length; list = list.filter(x => !top[c[2]][x.id]); if (b !== list.length) note = 'People currently leading Star or Outfit are not counted here.'; }
+          return { id: c[0], label: c[1].replace(/ \(pick exactly 5\)/, ''), kind: c[4], slots: c[3], total: new Set(S.votes.filter(v => v[1] === c[0]).map(v => v[0])).size, note, list: list.slice(0, 12) }; }),
+        groups: GROUPS.map(g => { const rows = subs.map(([, s]) => s[g]).filter(Boolean); const k = rows.length || 1;
+          return { group: g, judges: rows.length, average: rows.reduce((a, r) => a + r.reduce((x, y) => x + y, 0), 0) / k,
+            perCriterion: CRIT.map((c, i) => rows.reduce((a, r) => a + r[i], 0) / k) }; }).sort((a, b) => b.average - a.average),
+        judges: JUDGES.map(j => ({ name: j[1], done: !!S.scores[j[0]] })),
+        perJudge: JUDGES.map(j => ({ name: j[1], role: j[2], totals: Object.fromEntries(GROUPS.filter(g => S.scores[j[0]]).map(g => [g, (S.scores[j[0]][g] || []).reduce((a, b) => a + b, 0)])) })) };
+    },
+    getAdmin() { return { ok: true, baseUrl: '', judges: JUDGES.map((j, i) => ({ token: j[0], name: j[1], role: j[2], code: ('000' + (i + 1)).slice(-4) })), attendance: S.att.length, flags: S.flags || (S.flags = { REGISTRATION_OPEN: true, VOTING_OPEN: true, JUDGING_OPEN: true, RAFFLE_ENABLED: false, TEST_MODE: true }) }; },
+    resetAll(k, c) { if (!(S.flags && S.flags.TEST_MODE)) return { ok: false, msg: 'Turn Test mode on first. Turn it off again before the real event.' }; if (c !== 'RESET') return { ok: false, msg: 'Type RESET to confirm.' }; S.att.length = 0; S.prizes && S.prizes.forEach(p => { p.status = 'Available'; p.winner = ''; p.pid = ''; }); return { ok: true }; },
+    setFlag(k, n, on) { (S.flags = S.flags || { REGISTRATION_OPEN: true, VOTING_OPEN: true, JUDGING_OPEN: true, RAFFLE_ENABLED: false, TEST_MODE: true })[n] = !!on; return { ok: true, name: n, on: !!on }; },
+    getRaffle() { if (!(S.flags && S.flags.RAFFLE_ENABLED)) return { ok: true, enabled: false }; const pr = S.prizes = S.prizes || []; const won = new Set(pr.filter(p => p.status === 'Won').map(p => p.pid));
+      return { ok: true, enabled: true, eligible: S.att.filter(p => !won.has(p.pid)).length, prizes: pr.map(p => ({ id: p.id, prize: p.prize, tier: p.tier, status: p.status, winner: p.winner || '', dept: p.dept || '', claimed: !!p.claimed, drawnAt: p.drawnAt || '', claimedAt: p.claimedAt || '', by: p.by || '' })) }; },
+    addPrize(k, name, tier, qty) { const pr = S.prizes = S.prizes || []; name = String(name || '').trim(); qty = Number(qty); if (!name) return { ok: false, msg: 'Please enter the prize name.' }; if (!(qty >= 1 && qty <= 100)) return { ok: false, msg: 'Quantity must be 1 to 100.' };
+      for (let i = 0; i < qty; i++) pr.push({ id: 'PR' + String(pr.length + 1).padStart(3, '0'), prize: name, tier: tier === 'Major' ? 'Major' : 'Minor', status: 'Available' }); return { ok: true, added: qty }; },
+    removePrize(k, id) { const pr = S.prizes || []; const i = pr.findIndex(p => p.id === id); if (i < 0 || pr[i].status === 'Won') return { ok: false, msg: 'Cannot remove this prize.' }; pr.splice(i, 1); return { ok: true }; },
+    drawPrizes(k, tier, count) { const pr = S.prizes || []; const won = new Set(pr.filter(p => p.status === 'Won').map(p => p.pid)); const avail = pr.filter(p => p.tier === tier && p.status === 'Available'); const pool = S.att.filter(p => !won.has(p.pid)).sort(() => Math.random() - 0.5);
+      if (!avail.length) return { ok: false, msg: 'No ' + tier + ' prizes left to draw. Add prizes first.' }; if (!pool.length) return { ok: false, msg: 'No eligible attendees left.' };
+      const n = Math.min(count, avail.length, pool.length), drawn = []; for (let i = 0; i < n; i++) { Object.assign(avail[i], { status: 'Won', pid: pool[i].pid, winner: pool[i].n, dept: pool[i].d, claimed: false, drawnAt: 'Dec 21, 7:30 PM', claimedAt: '', by: '' }); drawn.push({ id: avail[i].id, prize: avail[i].prize, tier, name: pool[i].n, dept: pool[i].d }); }
+      return { ok: true, drawn, short: n < count, availLeft: avail.length - n, eligibleLeft: pool.length - n }; },
+    absentPrize(k, id) { const pr = S.prizes || []; const p = pr.find(x => x.id === id); if (!p || p.status !== 'Won') return { ok: false, msg: 'That prize has no winner.' };
+      const bad = new Set(pr.filter(x => x.status === 'Won').map(x => x.pid).concat(S.waivedAll || [])); const pool = S.att.filter(x => !bad.has(x.pid)); if (!pool.length) return { ok: false, msg: 'No other eligible attendees left.' };
+      (S.waivedAll = S.waivedAll || []).push(p.pid); const w = pool[0]; const old = p.winner; Object.assign(p, { pid: w.pid, winner: w.n, dept: w.d, claimed: false }); return { ok: true, id, prize: p.prize, name: w.n, dept: w.d, absent: old }; },
+    waivePrize(k, id) { const pr = S.prizes || []; const p = pr.find(x => x.id === id); if (!p || p.status !== 'Won') return { ok: false, msg: 'That prize has no winner.' }; if (p.tier !== 'Major') return { ok: false, msg: 'Waiving is for Major prizes only. Use Redraw instead.' };
+      (S.waivedAll = S.waivedAll || []).push(p.pid); const old = p.winner; Object.assign(p, { status: 'Available', pid: '', winner: '', dept: '', claimed: false, claimedAt: '', by: '' }); return { ok: true, id, prize: p.prize, waivedBy: old, returned: true }; },
+    redrawPrize(k, id) { const pr = S.prizes || []; const p = pr.find(x => x.id === id); const won = new Set(pr.filter(x => x.status === 'Won').map(x => x.pid)); const pool = S.att.filter(x => !won.has(x.pid)); if (!p || !pool.length) return { ok: false, msg: 'No other eligible attendees left.' };
+      const w = pool[0]; Object.assign(p, { pid: w.pid, winner: w.n, dept: w.d, claimed: false }); return { ok: true, id, prize: p.prize, name: w.n, dept: w.d }; },
+    judgeLogin(c) { c = String(c || '').replace(/\D/g, ''); const j = JUDGES.find((x, i) => ('000' + (i + 1)).slice(-4) === ('0000' + c).slice(-4)); return j ? { ok: true, token: j[0], name: j[1] } : { ok: false, msg: 'That code is not right. Please check your judge card or ask HR.' }; },
+    setClaimed(k, id, on, by) { const p = (S.prizes || []).find(x => x.id === id); if (!p) return { ok: false, msg: 'Prize not found.' }; by = String(by || '').trim(); if (on && !by) return { ok: false, msg: 'Enter who released the prize (SCM staff name) first.' }; p.claimed = !!on; p.claimedAt = on ? 'Dec 21, 9:05 PM' : ''; p.by = on ? by : ''; return { ok: true, claimed: !!on, claimedAt: p.claimedAt, by: p.by }; }
+  };
+})();
+
+/* ---------------- Judge sign-in (one QR, personal 4-digit code) ---------------- */
+async function pageJudgeIn() {
+  let info = { codeOff: false };
+  try { info = await call('judgeSignInInfo') || info; } catch (e) {}
+  let pass = '';
+  const stepCode = () => {
+    app.innerHTML = `<div class="card"><h2>Judge sign-in</h2><p class="mute">Enter the passcode from HR. Next you will write your name.</p>
+      <form id="jf"><label for="jc">Passcode</label>
+      <input type="text" id="jc" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000" style="font-size:28px;letter-spacing:.4em;text-align:center">
+      <button id="jb">Continue</button></form><div class="msg" id="jm"></div></div>`;
+    $('#jf').addEventListener('submit', async e => {
+      e.preventDefault();
+      const b = $('#jb'); b.disabled = true; b.textContent = 'Checking…';
+      try {
+        const r = await call('judgeLogin', $('#jc').value, '', '');
+        if (!r.ok) { showMsg($('#jm'), r.msg); return; }
+        pass = $('#jc').value; stepName();
+      } catch (err) { showMsg($('#jm'), 'Connection problem. Please tap Continue again.'); }
+      finally { if ($('#jb')) { b.disabled = false; b.textContent = 'Continue'; } }
+    });
+  };
+  const stepName = () => {
+    app.innerHTML = `<div class="card"><h2>Your name</h2>
+      ${info.codeOff ? '<div class="done" style="margin-bottom:10px">Test mode: the passcode is switched off.</div>' : ''}
+      <form id="jf"><label for="jn">Full name</label><input type="text" id="jn" autocomplete="name" required>
+      <label>I am</label>
+      <div class="gen" style="flex-wrap:wrap"><label class="opt" style="min-width:42%"><input type="radio" name="jt" value="Execom" required> Execom</label><label class="opt" style="min-width:42%"><input type="radio" name="jt" value="Spouse"> Execom spouse</label><label class="opt" style="min-width:42%"><input type="radio" name="jt" value="Guest"> Guest</label></div>
+      <button id="jb">Continue</button></form><div class="msg" id="jm"></div></div>`;
+    if (BOOT.ty === 'Execom') { const rj = app.querySelector('input[name=jt][value=Execom]'); if (rj) rj.checked = true; }
+    $('#jf').addEventListener('submit', async e => {
+      e.preventDefault();
+      const b = $('#jb'); b.disabled = true; b.textContent = 'Checking…';
+      try {
+        const ty = (app.querySelector('input[name=jt]:checked') || {}).value || '';
+        const r = await call('judgeLogin', pass, $('#jn').value, ty);
+        if (!r.ok) { showMsg($('#jm'), r.msg); return; }
+        const to = url('judge', '&t=' + encodeURIComponent(r.token));
+        app.innerHTML = `<div class="card winner"><p class="mute">Welcome</p><h2>${esc(r.name)}</h2><p class="mute">${esc(r.type || '')}</p></div>
+          <div class="card"><a id="jgo" href="${esc(to)}"><button type="button">Open group scoring</button></a></div>`;
+        if (!DEMO) { try { document.getElementById('jgo').click(); } catch (x) {} }
+      } catch (err) { showMsg($('#jm'), 'Connection problem. Please tap Continue again.'); }
+      finally { if ($('#jb')) { b.disabled = false; b.textContent = 'Continue'; } }
+    });
+  };
+  if (info.codeOff) stepName(); else stepCode();
+}
+
+/* ---------------- Registration ---------------- */
+function tokKeep(v) { try { if (v !== undefined) localStorage.setItem('ecdc_tok', v); return localStorage.getItem('ecdc_tok') || ''; } catch (e) { return v || ''; } }
+function pageRegister() {
+  app.innerHTML = `<div class="card">
+    <h2>Register your attendance</h2>
+    <p class="mute">Welcome! Fill this in once so you can take part in tonight's voting.</p>
+    <form id="f">
+      <label>I am registering as</label>
+      <div class="gen" style="flex-wrap:wrap"><label class="opt" style="min-width:42%"><input type="radio" name="ty" value="Employee" checked> Employee</label><label class="opt" style="min-width:42%"><input type="radio" name="ty" value="Execom"> Execom</label><label class="opt" style="min-width:42%"><input type="radio" name="ty" value="Spouse"> Spouse of Execom</label><label class="opt" style="min-width:42%"><input type="radio" name="ty" value="Guest"> Guest</label></div>
+      <div id="idw"><label for="id">Employee ID <span class="mute">(optional, but please enter it if you have one)</span></label><input type="text" id="id" autocomplete="off"></div>
+      <label for="nm">Full name</label><input type="text" id="nm" autocomplete="name" required>
+      <label for="nk">Nickname <span class="mute">(optional, helps others find you. e.g. Yen for Jonalyn, or Chris / Topher for Christopher)</span></label><input type="text" id="nk" autocomplete="off">
+      <div id="dpw"><label for="dp">Department / Project</label><input type="text" id="dp" required></div>
+      <div id="gw"><label>Gender <span class="mute">(so you appear in the right category)</span></label>
+      <div class="gen"><label class="opt"><input type="radio" name="g" value="M" required> Male</label><label class="opt"><input type="radio" name="g" value="F"> Female</label></div></div>
+      <button id="b">Register</button>
+    </form><div class="msg" id="m"></div></div>`;
+  $('#id').value = lastId();
+  app.querySelectorAll('input[name=ty]').forEach(t => t.addEventListener('change', () => {
+    const emp = (app.querySelector('input[name=ty]:checked') || {}).value === 'Employee';
+    $('#dp').required = emp; $('#dpw').hidden = !emp; $('#idw').hidden = !emp; $('#gw').hidden = !emp; app.querySelector('input[name=g]').required = emp;
+    if (!emp) { $('#dp').value = ''; $('#id').value = ''; }
+  }));
+  if (BOOT.ty === 'Execom') { const rx = app.querySelector('input[name=ty][value=Execom]'); if (rx) { rx.checked = true; rx.dispatchEvent(new Event('change')); } }
+  $('#f').addEventListener('submit', async e => {
+    e.preventDefault();
+    const b = $('#b'); b.disabled = true; b.textContent = 'Saving…';
+    try {
+      const g = (app.querySelector('input[name=g]:checked') || {}).value || '';
+      const ty = (app.querySelector('input[name=ty]:checked') || {}).value || 'Employee';
+      const emp = ty === 'Employee';
+      const r = await call('register', emp ? $('#id').value : '', $('#nm').value, emp ? $('#dp').value : '', emp ? g : '', $('#nk').value, ty);
+      if (!r.ok) { showMsg($('#m'), r.msg); return; }
+      if (emp) lastId($('#id').value.trim()); tokKeep(r.token);
+      app.innerHTML = `<div class="card winner"><p class="mute">${r.already ? 'You are already registered' : 'You are registered!'}</p>
+        <h2>${esc(r.name)}</h2><p>Welcome and Merry Christmas!</p></div>
+        <div class="card"><h2>Voting</h2><p class="mute">Enjoy the program. Voting for Star of the Night, Outfit of the Night and the consolation prizes opens when the MC announces it. Then tap the button below.</p>
+        <a href="${esc(url('vote', '&v=' + encodeURIComponent(r.token)))}"><button type="button">Go to voting</button></a></div>`;
+    } catch (err) { showMsg($('#m'), 'Connection problem. Please tap Register again.'); }
+    finally { b.disabled = false; b.textContent = 'Register'; }
+  });
+}
+
+/* ---------------- Public voting ---------------- */
+async function pageVote() {
+  const tok = BOOT.v || tokKeep();
+  const show = async t => {
+    const r = await call('getBallot', t);
+    if (!r.ok) return r;
+    tokKeep(t); ballot(t, r); return r;
+  };
+  const form = msg => {
+    app.innerHTML = `<div class="card"><h2>Find your registration</h2>
+      <p class="mute">Enter your Employee ID, or your full name if you have no ID.</p>
+      <form id="f"><label for="q">Employee ID or full name</label><input type="text" id="q" autocomplete="off" required>
+      <button id="b">Continue</button></form><div class="msg" id="m"></div></div>`;
+    if (msg) showMsg($('#m'), msg);
+    $('#q').value = lastId();
+    $('#f').addEventListener('submit', async e => {
+      e.preventDefault(); const b = $('#b'); b.disabled = true;
+      try {
+        const l = await call('lookup', $('#q').value);
+        if (!l.ok) { showMsg($('#m'), l.msg); b.disabled = false; return; }
+        const r = await show(l.token); if (!r.ok) { showMsg($('#m'), r.msg); b.disabled = false; }
+      } catch (err) { showMsg($('#m'), 'Connection problem. Please try again.'); b.disabled = false; }
+    });
+  };
+  if (!tok) { form(''); return; }
+  try { const r = await show(tok); if (!r.ok) form(''); } catch (e) { form('Connection problem. Please reload.'); }
+}
+function renderBallot(box, r, save, reload) {
+  if (!r.open && !r.categories.some(c => c.mine)) {
+    box.innerHTML = '<div class="card"><h2>Voting is not open yet</h2><p class="mute">Please wait for the MC to announce that voting is open, then reload this page.</p></div>';
+    return;
+  }
+  const byK = {}; r.roster.forEach(p => byK[p.k] = p);
+  const sel = {}; r.categories.forEach(c => { sel[c.id] = []; });
+  const lbl = p => p.n + (p.d ? ' · ' + p.d : '');
+  const mainKeys = g => { const o = []; r.categories.forEach(c => { if (c.kind === 'main' && c.gender === g) (c.mine || sel[c.id]).forEach(k => o.push(k)); }); return o; };
+  const cat = id => r.categories.find(c => c.id === id);
+  const pending = r.categories.filter(c => !c.mine);
+  box.innerHTML = (r.open ? '' : '<div class="msg err" style="display:block">Voting is closed.</div>') +
+    '<div class="card"><p class="mute">Search by name, nickname or department, then tap a person to choose. Tap again to remove. You cannot change your votes after submitting.</p></div>' +
+    r.categories.map(c => `<div class="card" data-c="${esc(c.id)}"><h2>${esc(c.label)}</h2>
+      ${c.mine ? `<div class="done">✓ You voted:<br>${c.mine.map(k => esc(byK[k] ? lbl(byK[k]) : k)).join('<br>')}</div>` :
+        `<div class="chips"></div><input type="search" class="q" placeholder="Search name, nickname or department" autocomplete="off"><div class="plist"></div>`}</div>`).join('') +
+    (pending.length && r.open ? '<div class="card"><button id="vb">Submit my votes</button><div class="msg" id="vm"></div></div>' : '');
+  const drawChips = c => {
+    const el = box.querySelector(`[data-c="${c.id}"] .chips`);
+    el.innerHTML = sel[c.id].map(k => `<span class="chip" data-k="${esc(k)}" title="Remove">${esc(byK[k].n)} ✕</span>`).join('') +
+      (c.max > 1 ? `<span class="mute" style="align-self:center">${sel[c.id].length} of ${c.max} picked</span>` : '');
+    el.querySelectorAll('.chip').forEach(ch => ch.addEventListener('click', () => toggle(c, ch.dataset.k)));
+  };
+  const drawList = c => {
+    const card = box.querySelector(`[data-c="${c.id}"]`); const q = card.querySelector('.q').value.trim().toLowerCase();
+    const blocked = c.kind === 'cons' ? mainKeys(c.gender) : [];
+    const rows = r.roster.filter(p => p.g === c.gender && (!q || (p.n + ' ' + p.nk + ' ' + p.d).toLowerCase().includes(q)));
+    card.querySelector('.plist').innerHTML = rows.length ? rows.map(p => `<div class="pitem ${sel[c.id].includes(p.k) ? 'on' : ''} ${blocked.includes(p.k) ? 'dis' : ''}" data-k="${esc(p.k)}">
+      <span>${esc(p.n)}${p.nk ? ` <small>“${esc(p.nk)}”</small>` : ''}<small>${esc(p.d)}</small></span><span>${sel[c.id].includes(p.k) ? '✓' : blocked.includes(p.k) ? 'your pick above' : ''}</span></div>`).join('')
+      : '<div class="pitem mute">No one found. They may not have registered yet.</div>';
+    card.querySelectorAll('.pitem[data-k]').forEach(it => it.addEventListener('click', () => toggle(c, it.dataset.k)));
+  };
+  const toggle = (c, k) => {
+    const s = sel[c.id], i = s.indexOf(k);
+    if (i >= 0) s.splice(i, 1);
+    else if (c.max === 1) { s.length = 0; s.push(k); }
+    else if (s.length < c.max) s.push(k);
+    else { const m = box.querySelector('#vm'); if (m) showMsg(m, 'You can pick up to ' + c.max + '. Remove someone first.'); return; }
+    if (c.kind === 'main') { const cc = cat('CONS_' + c.gender); if (cc) { const j = sel[cc.id].indexOf(k); if (j >= 0) sel[cc.id].splice(j, 1); if (!cc.mine) { drawChips(cc); drawList(cc); } } }
+    drawChips(c); drawList(c);
+  };
+  pending.forEach(c => { drawChips(c); drawList(c); box.querySelector(`[data-c="${c.id}"] .q`).addEventListener('input', () => drawList(c)); });
+  const vcard = box.querySelector('#vb') && box.querySelector('#vb').closest('.card'); if (!vcard) return;
+  const vcardHtml = vcard.innerHTML;
+  const bindSubmit = () => {
+    const b = vcard.querySelector('#vb');
+    b.addEventListener('click', () => {
+      const m = vcard.querySelector('#vm'); const picks = {};
+      pending.forEach(c => { if (sel[c.id].length) picks[c.id] = sel[c.id].slice(); });
+      const short = pending.find(c => c.kind === 'cons' && sel[c.id].length !== c.max);
+      if (short) { showMsg(m, short.label.replace(' (pick exactly 5)', '') + ': please choose exactly ' + short.max + ' people (you have ' + sel[short.id].length + ').'); return; }
+      if (!Object.keys(picks).length) { showMsg(m, 'Please choose at least one person.'); return; }
+      const list = pending.filter(c => picks[c.id]).map(c => `<div style="margin:6px 0"><b>${esc(c.label.replace(' (pick exactly 5)', ''))}</b><br>${picks[c.id].map(k => esc(byK[k] ? byK[k].n : k)).join('<br>')}</div>`).join('');
+      vcard.innerHTML = `<h2>Are you sure?</h2><p class="mute">Please check your votes. You cannot change them after you submit.</p><div class="done" style="text-align:left">${list}</div><button type="button" id="vyes">Yes, submit my votes</button><button type="button" id="vno" class="ghost">Go back and change</button><div class="msg" id="vm"></div>`;
+      try { vcard.scrollIntoView(); } catch (e) {}
+      vcard.querySelector('#vno').addEventListener('click', () => { vcard.innerHTML = vcardHtml; bindSubmit(); });
+      const yes = vcard.querySelector('#vyes');
+      yes.addEventListener('click', async () => {
+        const m2 = vcard.querySelector('#vm'); yes.disabled = true; yes.textContent = 'Submitting…'; vcard.querySelector('#vno').disabled = true;
+        try {
+          const s = await save(picks);
+          if (!s.ok) { showMsg(m2, s.msg); yes.disabled = false; yes.textContent = 'Yes, submit my votes'; vcard.querySelector('#vno').disabled = false; return; }
+          renderBallot(box, await reload(), save, reload);
+          try { box.scrollIntoView(); } catch (e) {}
+        } catch (err) { showMsg(m2, 'Connection problem. Please tap Yes, submit again.'); yes.disabled = false; yes.textContent = 'Yes, submit my votes'; vcard.querySelector('#vno').disabled = false; }
+      });
+    });
+  };
+  bindSubmit();
+}
+function ballot(token, r, intro) {
+  app.innerHTML = (intro || '') + `<div class="card"><p class="mute">Voting as</p><h2>${esc(r.name)}</h2></div><div id="bx"></div>`;
+  renderBallot($('#bx'), r, p => call('castVotes', token, p), () => call('getBallot', token));
+}
+
+/* ---------------- Judges ---------------- */
+async function pageJudge() {
+  let r;
+  try { r = await call('getJudgeForm', BOOT.token); } catch (e) { app.innerHTML = '<div class="card">Connection problem. Please reload.</div>'; return; }
+  if (!r.ok) { app.innerHTML = `<div class="card"><h2>Link not valid</h2><p>${esc(r.msg)}</p></div>`; return; }
+  const max = r.criteria.reduce((a, c) => a + c.max, 0);
+  const isLocked = g => (r.mine[g] || []).length > 0;
+  const lockedHtml = '<div class="done">Submitted and locked. This group can no longer be changed.</div>';
+  app.innerHTML = `<div class="card"><p class="mute">Welcome, judge</p><h2>${esc(r.judge)}</h2>${r.type ? `<p class="mute">${esc(r.type)}</p>` : ''}
+    <p>You are checked in. When the MC announces it, open the group scoring below.</p>
+    <button type="button" id="o2">Open group presentation scoring</button>
+    <p class="mute" style="margin-top:10px">To vote for Star and Outfit of the Night, use the regular attendance link and register there like everyone else.</p></div>
+        <div id="p2" hidden><div class="card"><h2>Group presentations</h2><p class="mute">Score each group per criterion. Maximum points are shown beside each criterion. Total is out of ${max}. What you type is kept on this phone. When you are sure about a group, tap its Submit button at the bottom of that group. <b>After you submit a group it is locked and cannot be changed</b>, so do not submit while you may still change your mind. Each group is submitted on its own.</p>
+    ${r.open ? '' : '<div class="msg err" style="display:block">Scoring is not open yet. Please wait for the MC, then reload this page.</div>'}</div>
+    ${!r.open ? '' : r.groups.map((g, gi) => `<div class="card" data-g="${esc(g)}" data-gi="${gi}"><h2>${esc(g)}</h2>
+      ${r.criteria.map((c, ci) => `<div class="crit"><div>${esc(c.name)}<div class="mute">max ${c.max}</div></div>
+        <div class="step"><button type="button" data-d="-1" aria-label="minus"${isLocked(g) ? ' disabled' : ''}>−</button>
+        <input type="number" inputmode="numeric" min="0" max="${c.max}" id="s${gi}_${ci}" value="${(r.mine[g] || [])[ci] ?? ''}"${isLocked(g) ? ' disabled' : ''}>
+        <button type="button" data-d="1" aria-label="plus"${isLocked(g) ? ' disabled' : ''}>+</button></div></div>`).join('')}
+      <div class="total"><span>Total</span><span class="tot">0 / ${max}</span></div>
+      <div class="gfoot">${isLocked(g) ? lockedHtml : `<button type="button" class="gsub">Submit ${esc(g)} scores</button>
+        <div class="gconf" hidden><p><b>Submit ${esc(g)} with a total of <span class="gt">0</span> / ${max}?</b><br>You cannot change it afterwards.</p>
+          <button type="button" class="gyes">Yes, submit and lock</button><button type="button" class="ghost gno">Go back and edit</button></div>
+        <div class="msg gm"></div>`}</div></div>`).join('')}</div>`;
+  $('#o2').addEventListener('click', () => { $('#p2').hidden = false; $('#p2').scrollIntoView(); });
+  const DK = 'ecdc_draft_' + BOOT.token;
+  const draftGet = () => { try { return JSON.parse(localStorage.getItem(DK) || '{}'); } catch (e) { return {}; } };
+  const draftPut = () => { try { const d = {}; r.groups.forEach((g, gi) => { if (isLocked(g)) return; d[g] = r.criteria.map((c, ci) => { const i = $('#s' + gi + '_' + ci); return i ? i.value : ''; }); }); localStorage.setItem(DK, JSON.stringify(d)); } catch (e) {} };
+  if (r.open) { const d = draftGet(); r.groups.forEach((g, gi) => { if (isLocked(g) || !d[g]) return; r.criteria.forEach((c, ci) => { const i = $('#s' + gi + '_' + ci); if (i && i.value === '' && d[g][ci] !== undefined) i.value = d[g][ci]; }); }); }
+  const recalc = card => {
+    let t = 0; card.querySelectorAll('input').forEach(i => { t += Number(i.value) || 0; });
+    card.querySelector('.tot').textContent = t + ' / ' + max; return t;
+  };
+  const lockCard = (card, g) => {
+    card.querySelectorAll('input,.step button').forEach(x => { x.disabled = true; });
+    card.querySelector('.gfoot').innerHTML = lockedHtml; recalc(card);
+  };
+  app.querySelectorAll('[data-g]').forEach(card => {
+    const g = card.dataset.g, gi = Number(card.dataset.gi);
+    recalc(card);
+    card.addEventListener('input', () => { recalc(card); draftPut(); });
+    card.querySelectorAll('.step button').forEach(btn => btn.addEventListener('click', () => {
+      if (isLocked(g)) return;
+      const inp = btn.parentElement.querySelector('input'); const m = Number(inp.max);
+      inp.value = Math.max(0, Math.min(m, (Number(inp.value) || 0) + Number(btn.dataset.d))); recalc(card); draftPut();
+    }));
+    const sub = card.querySelector('.gsub'); if (!sub) return;
+    const conf = card.querySelector('.gconf'), msg = card.querySelector('.gm');
+    sub.addEventListener('click', () => {
+      const arr = [];
+      for (let ci = 0; ci < r.criteria.length; ci++) {
+        const inp = $('#s' + gi + '_' + ci); const v = inp.value === '' ? NaN : Number(inp.value);
+        if (!(v >= 0 && v <= r.criteria[ci].max)) { showMsg(msg, `${g}: ${r.criteria[ci].name} must be 0–${r.criteria[ci].max}.`); inp.focus(); return; }
+        arr.push(v);
+      }
+      msg.className = 'msg';
+      conf.querySelector('.gt').textContent = arr.reduce((a, b) => a + b, 0);
+      card.querySelectorAll('input,.step button').forEach(x => { x.disabled = true; });
+      sub.hidden = true; conf.hidden = false;
+    });
+    card.querySelector('.gno').addEventListener('click', () => {
+      conf.hidden = true; sub.hidden = false;
+      card.querySelectorAll('input,.step button').forEach(x => { x.disabled = false; });
+    });
+    const yes = card.querySelector('.gyes');
+    yes.addEventListener('click', async () => {
+      const arr = r.criteria.map((c, ci) => Number($('#s' + gi + '_' + ci).value));
+      yes.disabled = true; yes.textContent = 'Saving…';
+      try {
+        const s = await call('submitGroup', BOOT.token, g, arr);
+        if (s.ok || s.locked) { r.mine[g] = r.mine[g] && r.mine[g].length ? r.mine[g] : arr; draftPut(); lockCard(card, g); if (!s.ok) showMsg(card.querySelector('.gfoot'), s.msg); }
+        else { conf.hidden = true; sub.hidden = false; card.querySelectorAll('input,.step button').forEach(x => { x.disabled = false; }); showMsg(msg, s.msg); }
+      } catch (e) { yes.disabled = false; yes.textContent = 'Yes, submit and lock'; showMsg(msg, 'Connection problem. Please tap again.'); }
+    });
+  });
+}
+
+/* ---------------- Live results (HR / IT) ---------------- */
+let pollGen = 0;
+/* Group presentation ranking. Final score = simple average of all judges' totals: every judge is one vote. */
+function groupCards(r) {
+  const TK = ['Execom', 'Spouse', 'Guest'], TL = { Execom: 'Execom', Spouse: 'Execom spouse', Guest: 'Guest' };
+  const f2 = v => (v == null ? '–' : Number(v).toFixed(2));
+  const gs = r.groups, max = r.criteria.reduce((a, c) => a + c.max, 0), jt = r.judgeTypes || {};
+  const key = g => f2(g.final);
+  const rank = gs.map((g, i) => (i && key(gs[i - 1]) === key(g)) ? null : i + 1).map((v, i, a) => { let k = i; while (a[k] == null) k--; return a[k]; });
+  const tie = gs.map((g, i) => gs.some((h, k) => k !== i && key(h) === key(g)) && g.judges > 0);
+  const used = g => TK.filter(t => g.byType && g.byType[t] && g.byType[t].n > 0);
+  const working = g => (g.totals && g.totals.length) ? '(' + g.totals.map(f2).join(' + ') + ') ÷ ' + g.totals.length + ' = ' + f2(g.final) : 'no scores yet';
+  return `<div class="card"><h2>Group presentation ranking</h2><p class="mute">Out of ${max} points. Rank follows the Final score.</p><div class="scroll"><table>
+      <thead><tr><th>Rank / Group</th>${TK.map(t => `<th>${TL[t]} avg (judges)</th>`).join('')}<th>Final score (all judges)</th></tr></thead>
+      <tbody>${gs.map((g, i) => `<tr><td><b>${g.judges ? rank[i] : '–'}.</b> ${esc(g.group)}${tie[i] ? ' <span class="pill tie">Tie</span>' : ''}</td>
+        ${TK.map(t => `<td>${g.byType && g.byType[t] && g.byType[t].n ? f2(g.byType[t].avg) + ' <span class="mute">(' + g.byType[t].n + ')</span>' : '–'}</td>`).join('')}
+        <td><b>${f2(g.final)}</b></td></tr>`).join('')}</tbody></table></div></div>
+    <div class="card"><h2>How the group ranking is computed</h2>
+      <ol style="margin:6px 0 10px 20px;padding:0;line-height:1.5">
+        <li>Each judge scores every criterion for every group. A judge's total for a group is the sum of the criteria (out of ${max}).</li>
+        <li>Every judge counts as one vote, whether Execom, Execom spouse or Guest. The columns by type are only a breakdown to see how each type scored.</li>
+        <li><b>Final score = the simple average of all judges' totals</b> for that group (add every judge's total, then divide by the number of judges who scored).</li>
+        <li>Groups are ranked by Final score, highest first (top 1, 2, 3). If two groups have the same Final score, it is marked Tie and decided by HR and management.</li>
+      </ol>
+      <p class="mute">Judges who scored so far: ${TK.map(t => TL[t] + ' <b>' + (jt[t] || 0) + '</b>').join(' · ')}</p>
+      <p><b>Working per group</b></p>
+      ${gs.map((g, i) => `<div class="row"><span class="rank">${g.judges ? rank[i] : '–'}</span><span>${esc(g.group)} <span class="mute">${g.judges} judge${g.judges === 1 ? '' : 's'}</span></span><b>${working(g)}</b></div>`).join('')}
+      <p class="mute" style="margin-top:10px">${!gs.some(g => g.judges) ? 'No scores yet.' : 'Example of reading a line: (85.00 + 60.00 + 96.25) ÷ 3 means three judges scored that group, and the result is the Final score.'}</p></div>
+    <div class="card"><h2>Scores per criterion (average of all judges)</h2><div class="scroll"><table>
+      <thead><tr><th>Group</th>${r.criteria.map(c => `<th>${esc(c.name)} (${c.max})</th>`).join('')}</tr></thead>
+      <tbody>${gs.map(g => `<tr><td>${esc(g.group)}</td>${g.perCriterion.map(v => `<td>${v.toFixed(2)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+}
+function resultsHtml(r) {
+  if (!r.ok) return `<div class="card">${esc(r.msg)}</div>`;
+  const done = r.judges.filter(j => j.done).length;
+  const gnames = r.groups.map(g => g.group).sort();
+  const tag = (c, i) => c.kind === 'main' ? (i === 0 ? 'Winner' : '') : (i < c.slots ? 'Consolation ' + (i + 1) : '');
+  return `<div class="card"><div class="stat">
+      <div><b>${r.attendance}</b><span class="mute">registered attendees</span></div>
+      <div><b>${r.voters}</b><span class="mute">people voted (employees + judges)</span></div>
+      <div><b>${done}/${r.judges.length}</b><span class="mute">judges scored</span></div></div>
+      <p class="mute">Updates automatically every 5 seconds · last update ${new Date(r.at).toLocaleTimeString()}</p></div>
+    <div class="grid">${r.categories.map(c => {
+      const top = Math.max(1, ...c.list.map(x => x.votes));
+      return `<div class="card"><h2>${esc(c.label)}</h2><p class="mute">${c.total} voter${c.total === 1 ? '' : 's'}${c.kind === 'cons' ? ' · top ' + c.slots + ' win' : ''}</p>
+        ${c.list.length ? c.list.map((x, i) => `<div class="row ${i === 0 && x.votes ? 'r1' : ''}"><span class="rank">${i + 1}</span>
+          <span>${esc(x.name)} <span class="mute">· ${esc(x.dept)}</span> ${x.votes && tag(c, i) ? `<span class="pill">${tag(c, i)}</span>` : ''}${x.votes && c.list.some((y, k) => k !== i && y.votes === x.votes) ? '<span class="pill tie">Tie</span>' : ''}</span><b>${x.votes}</b>
+          <div class="bar"><i style="width:${(x.votes / top * 100).toFixed(1)}%"></i></div></div>`).join('') : '<p class="mute">No votes yet.</p>'}
+        ${c.note ? `<p class="mute">${esc(c.note)}</p>` : ''}</div>`;
+    }).join('')}</div>
+    ${groupCards(r)}
+    <div class="card"><h2>Scores by judge (total per group)</h2><div class="scroll"><table>
+      <thead><tr><th>Judge</th>${gnames.map(g => `<th>${esc(g)}</th>`).join('')}</tr></thead>
+      <tbody>${(r.perJudge || []).map(j => `<tr><td>${esc(j.name)} <span class="mute">${esc(j.role)}</span></td>${gnames.map(g => `<td>${j.totals[g] == null ? '–' : j.totals[g]}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
+    `;
+}
+function pollResults(box, active) {
+  const gen = ++pollGen;
+  const tick = () => call('getResults', BOOT.key)
+    .then(r => { if (gen === pollGen) box.innerHTML = resultsHtml(r); })
+    .catch(() => {})
+    .finally(() => { if (gen === pollGen && active()) timer = setTimeout(tick, 5000); });
+  tick();
+}
+function pageResults() {
+  app.className = 'wide';
+  app.innerHTML = '<div id="rs"><div class="card">Loading…</div></div>';
+  pollResults($('#rs'), () => BOOT.page === 'results');
+}
+
+/* ---------------- HR & IT control panel: links, open/close, results, judge cards ---------------- */
+function copyText(text, btn) {
+  const done = ok => { const t = btn.textContent; btn.textContent = ok ? 'Copied' : 'Select the link and press Ctrl+C'; setTimeout(() => { btn.textContent = t; }, 2000); };
+  try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch (e) { done(false); }
+}
+function judgeTable(js, gs) {
+  if (!js.length) return '<p class="mute">Nobody has signed in yet.</p>';
+  return `<div class="scroll"><table><thead><tr><th>Name</th><th>Type</th>${gs.map(g => `<th>${esc(g)}</th>`).join('')}</tr></thead><tbody>${js.map(j => `<tr><td style="text-align:left">${esc(j.name)}</td><td>${esc(j.type)}</td>${gs.map(g => (j.sub && j.sub[g]) ? `<td>Submitted <button type="button" class="ghost sm rjb" data-t="${esc(j.token)}" data-g="${esc(g)}" data-n="${esc(j.name)}" style="width:auto;margin:4px 0 0 0;display:block">Reset</button></td>` : '<td class="mute">–</td>').join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+async function pageAdmin() {
+  app.className = 'wide';
+  let r;
+  try { r = await call('getAdmin', BOOT.key); } catch (e) { app.innerHTML = '<div class="card">Connection problem. Please reload.</div>'; return; }
+  if (!r.ok) { app.innerHTML = `<div class="card">${esc(r.msg)}</div>`; return; }
+  const emp = url('register'), vote = url('vote'), res = url('results', '&key=' + encodeURIComponent(BOOT.key));
+  const jl = j => url('judge', '&t=' + encodeURIComponent(j.token)), jin = url('judgein');
+  const tabs = [['links', 'Links & QR codes'], ['ctrl', 'Open / close'], ['results', 'Live results'], ['reg', 'Registered'], ['waived', 'Waived raffle'], ['raffle', 'Raffle'], ['grand', 'Grand prize'], ['cards', 'Judge passcode']];
+  app.innerHTML = `<div class="tabs noprint">${tabs.map(t => `<button class="tab" data-t="${t[0]}" ${t[0] === 'raffle' ? 'id="tabraffle"' : ''}>${t[1]}</button>`).join('')}</div>
+    <div class="tp" id="tp-links">
+      <div class="card"><h2>Link 1 · All employees</h2>
+        <p class="mute">One link for attendance (ID optional, name, department or project, gender) and, once the MC opens it, the Star / Outfit / consolation voting. Execom, spouses and guests register here too (they choose their type) and vote like everyone else, but they are never nominees. Post it at the entrance, flash it on the projector, or send it to the group chat.</p>
+        <div class="qrrow"><div id="q0" class="qrbox"></div><div><code>${esc(emp)}</code><br><button class="ghost sm" data-copy="${esc(emp)}">Copy link</button><a href="${esc(emp)}">Open</a></div></div></div>
+      <div class="card"><h2>Link 2 · Group scoring (Execom, spouses and guests)</h2>
+        <p class="mute">One QR for every judge. A judge enters the shared passcode, then writes their name and chooses Execom, Execom spouse or Guest, which opens the group presentation scoring only. Star and Outfit voting is on Link 1. ${r.judges.length} judge${r.judges.length === 1 ? ' has' : 's have'} signed in so far.</p>
+        <div class="qrrow"><div id="qj" class="qrbox"></div><div><code>${esc(jin)}</code><br><button class="ghost sm" data-copy="${esc(jin)}">Copy link</button><a href="${esc(jin)}">Open</a></div></div>
+        <button data-goto="cards" style="width:auto">Open judge passcode</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line);margin-top:14px"><span>Judge passcode: <b id="jcst">ON</b><br><span class="mute">Test mode only. When off, judges skip the passcode and go straight to their name. It goes back to ON by itself when Test mode is turned off.</span></span>
+        <button type="button" id="jcsw" class="sm ghost" style="width:170px;flex:none;margin:0">Turn passcode off</button></div><div class="msg" id="jcm"></div></div>
+      <div class="card"><h2>HR and IT only · Results page</h2>
+        <p class="mute">The Live results tab above shows everything. The same view is also a standalone page. This QR and link contain the admin key: scan it only on HR or IT phones and never post or print it for guests.</p>
+        <div class="qrrow"><div id="qres" class="qrbox"></div><div><code>${esc(res)}</code><br><button class="ghost sm" data-copy="${esc(res)}">Copy link</button><a href="${esc(res)}">Open</a></div></div></div>
+      <div class="card"><h2>Optional · Voting-only link</h2>
+        <p class="mute">For employees who are already registered. It finds them by Employee ID or full name. Useful on the projector during the voting segment.</p>
+        <div class="qrrow"><div id="q1" class="qrbox"></div><div><code>${esc(vote)}</code><br><button class="ghost sm" data-copy="${esc(vote)}">Copy link</button></div></div></div>
+    </div>
+    <div class="tp" id="tp-ctrl"><div class="card"><h2>Open / close sections</h2>
+      <p class="mute">Use this when the MC announces each segment. Closed sections show a "please wait" message to guests, so nothing opens by accident.</p>
+      <div id="flags"></div></div>
+      <div class="card"><h2>Consolation prizes (5 men + 5 women)</h2>
+        <p class="mute">Choose how the consolation winners are decided. You can switch while voting is closed. Votes already saved are never deleted.</p>
+        <div class="optrow"><button type="button" class="optb" id="cmP">Voters pick 5 + 5</button><button type="button" class="optb" id="cmR">Outfit of the Night runner-ups</button></div>
+        <p class="mute" id="cmd" style="margin-top:10px"></p><div class="msg" id="cmm"></div></div>
+      <div class="card"><h2>Reset test data</h2>
+        <p class="mute">Clears all registrations, votes, group scores, raffle winners and the draw log, so you can start the dry run again. Prizes, judges, groups and the switches above stay. It only works while Test mode is ON.</p>
+        <label for="rsk">Type RESET to confirm</label><input type="text" id="rsk" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <button type="button" id="rsgo" class="ghost" disabled>Reset test data</button><div class="msg" id="rsm"></div></div></div>
+    <div class="tp" id="tp-results"><div id="rs"><div class="card">Loading…</div></div></div>
+    <div class="tp" id="tp-reg"><div id="rg"><div class="card">Loading…</div></div></div>
+    <div class="tp" id="tp-waived"><div id="wv"><div class="card">Loading…</div></div></div>
+    <div class="tp" id="tp-raffle"><div id="rf"><div class="card">Loading…</div></div></div>
+    <div class="tp" id="tp-grand"><div id="gd"><div class="card">Loading…</div></div></div>
+    <div class="tp" id="tp-cards"><div class="card"><h2>Judge passcode</h2>
+      <p class="mute noprint">One passcode for all judges (Execom, Execom spouses and guests). Give it to them in person. After the passcode they write their name and choose their type. Print this tab for a card to show at the judges' table.</p>
+      <button class="ghost sm noprint" id="pr">Print judge card</button>
+      <div class="jcards"><div class="jcard"><div class="mute">${esc(BOOT.eventName)}</div>
+        <div id="qjc" class="qrbox"></div>
+        <h3>Judges · Group presentation scoring</h3>
+        <div style="font-size:40px;font-weight:700;letter-spacing:.3em;margin:6px 0" id="pcv">${esc(r.passcode || '')}</div><div class="mute">Scan the QR, enter the passcode, then write your name</div></div></div>
+      <form id="pcf" class="noprint" style="margin-top:14px"><label for="pc">Change the passcode (4 digits)</label>
+        <input type="text" id="pc" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="${esc(r.passcode || '0000')}">
+        <button class="sm" id="pcb" style="width:auto">Save passcode</button></form><div class="msg" id="pcm"></div></div>
+    <div class="card"><h2>Judges who signed in</h2>
+      <p class="mute">Each submitted group is locked for the judge. If a judge made a mistake, tap Reset next to that group. Only that group is cleared and they can score it again. The old score is kept in the ScoreResets sheet.</p>
+      <div id="jt">${judgeTable(r.judges, r.groupNames || [])}</div><div class="msg" id="jtm"></div>
+      <button type="button" class="ghost sm" id="jtr" style="width:auto">Refresh list</button></div></div>`;
+  const qr = (id, text, size) => { if (window.QRCode) new QRCode(document.getElementById(id), { text, width: size, height: size, correctLevel: QRCode.CorrectLevel.M }); };
+  qr('q0', emp, 200); qr('q1', vote, 140); qr('qres', res, 200);
+  qr('qj', jin, 170); qr('qjc', jin, 170);
+  let REG = [];
+  const regDraw = () => {
+    const q = ($('#rq').value || '').trim().toLowerCase();
+    const rows = REG.filter(x => !q || (x.n + ' ' + x.id + ' ' + x.d + ' ' + x.ty).toLowerCase().includes(q));
+    $('#rt').innerHTML = rows.length ? rows.map((x, i) => `<tr><td>${i + 1}</td><td style="text-align:left">${esc(x.n)}</td><td style="text-align:left">${esc(x.d)}</td><td>${esc(x.g)}</td><td>${esc(x.id)}</td><td><select data-p="${esc(x.p)}" style="min-height:36px;width:auto;margin:0;padding:4px 8px">${['Employee', 'Manager', 'Execom', 'Spouse', 'Guest'].map(k => `<option ${x.ty === k ? 'selected' : ''}>${k}</option>`).join('')}</select></td><td>${esc(x.t)}</td></tr>`).join('') : '<tr><td colspan="7" class="mute" style="text-align:left">No one found.</td></tr>';
+    $('#rcount').textContent = rows.length === REG.length ? REG.length + ' registered' : rows.length + ' of ' + REG.length + ' shown';
+  };
+  const loadReg = async () => {
+    const box = $('#rg'), keep = $('#rq') ? $('#rq').value : '';
+    if (!REG.length) box.innerHTML = '<div class="card">Loading…</div>';
+    let x; try { x = await call('getRegistered', BOOT.key); } catch (e) { box.innerHTML = '<div class="card">Connection problem. Please open the tab again.</div>'; return; }
+    if (!x.ok) { box.innerHTML = `<div class="card">${esc(x.msg)}</div>`; return; }
+    REG = x.list;
+    const by = {}; REG.forEach(p => { const k = p.d || '(no department)'; by[k] = (by[k] || 0) + 1; });
+    const dep = Object.keys(by).sort((a, b) => by[b] - by[a] || a.localeCompare(b));
+    box.innerHTML = `<div class="card"><h2>Registered attendees</h2><p class="mute" id="rcount"></p>
+      <p class="mute">Employees and Managers appear in the Star / Outfit lists. Execom, spouses and guests vote like everyone else but are never nominees. Mark Managers here (Type column): they stay in everything except the waived-prize raffle list. If someone registered with the wrong type, change it in the Type column too.</p>
+      <p class="mute">${['Employee', 'Manager', 'Execom', 'Spouse', 'Guest'].map(k => k + ' <b>' + REG.filter(p => p.ty === k).length + '</b>').join(' · ')}</p>
+      <p class="mute">${dep.length ? 'By Department / Project: ' + dep.map(k => `${esc(k)} <b>${by[k]}</b>`).join(' · ') : 'No one has registered yet.'}</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><input id="rq" type="text" placeholder="Search name, employee ID or department" style="flex:1;min-width:220px"><button type="button" class="ghost sm" id="rrf" style="width:auto;margin:0">Refresh</button><button type="button" class="ghost sm" id="rcp" style="width:auto;margin:0">Copy list</button></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>#</th><th style="text-align:left">Name</th><th style="text-align:left">Department / Project</th><th>Gender</th><th>Employee ID</th><th>Type</th><th>Registered</th></tr></thead><tbody id="rt"></tbody></table></div><div class="msg" id="rtm"></div></div>`;
+    $('#rq').value = keep; $('#rq').addEventListener('input', regDraw);
+    $('#rrf').addEventListener('click', loadReg);
+    $('#rcp').addEventListener('click', () => copyText(['Name\tDepartment\tGender\tEmployee ID\tType\tRegistered'].concat(REG.map(p => [p.n, p.d, p.g, p.id, p.ty, p.t].join('\t'))).join('\n'), $('#rcp')));
+    $('#rt').addEventListener('change', async e => {
+      const s = e.target.closest('select[data-p]'); if (!s) return;
+      const p = REG.find(x => x.p === s.dataset.p); if (!p) return;
+      const old = p.ty; s.disabled = true;
+      try { const z = await call('setAttendeeType', BOOT.key, p.p, s.value); if (z.ok) { p.ty = z.type; showMsg($('#rtm'), p.n + ' is now ' + z.type + '.', true); } else { s.value = old; showMsg($('#rtm'), z.msg); } }
+      catch (err) { s.value = old; showMsg($('#rtm'), 'Connection problem. Please try again.'); }
+      s.disabled = false;
+    });
+    regDraw();
+  };
+  let WV = null, MSUM = '', WD = null, WDNOTE = null, WN = 1;
+  const wDraw = () => {
+    const q = ($('#wq') ? $('#wq').value : '').trim().toLowerCase();
+    const rows = WV.pool.filter(p => !q || (p.n + ' ' + p.d + ' ' + p.id).toLowerCase().includes(q));
+    $('#wt').innerHTML = rows.length ? rows.map((p, i) => `<tr><td>${i + 1}</td><td style="text-align:left">${esc(p.n)}</td><td style="text-align:left">${esc(p.d)}</td><td>${esc(p.id)}</td></tr>`).join('') : '<tr><td colspan="4" class="mute" style="text-align:left">No one found.</td></tr>';
+  };
+  const renderWD = () => {
+    const st = WD, box = $('#wdc'); if (!box || !st) return;
+    const two = (b, label, fn) => b.addEventListener('click', () => {
+      if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Sure? Tap again'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = label; } }, 4000); return; }
+      fn(b);
+    });
+    if (!st.prizes.length) { const bd0 = url('waivedboard', '&bk=' + encodeURIComponent(st.bk)); box.innerHTML = `<div class="card noprint"><h2>Draw</h2><p class="mute">Add the waived prizes above first, then the Draw button appears here. The projector display can already be opened.</p><a href="${esc(bd0)}" target="_blank" rel="noopener"><button type="button" class="ghost sm" style="margin-top:0">Open projector display</button></a> <button type="button" class="ghost sm" data-copy="${esc(bd0)}" style="margin-top:0">Copy display link</button></div>`; box.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copyText(b.dataset.copy, b))); return; }
+    const pz = st.prizes, drawn = pz.filter(p => p.status === 'Won').length, left = pz.length - drawn, board = url('waivedboard', '&bk=' + encodeURIComponent(st.bk));
+    const lp = st.last && pz.find(p => p.slot === st.last.slot), lastWon = lp && lp.status === 'Won' && lp.seq === st.last.seq ? lp : null;
+    const rowsHtml = pz.map(p => `<tr><td>${p.slot}</td><td style="text-align:left">${esc(p.prize)}</td><td style="text-align:left">${p.status === 'Won' ? '<b>' + esc(p.name) + '</b> <span class="mute">' + esc(p.dept) + '</span>' : '<span class="mute">not drawn</span>'}</td><td>${p.status === 'Won' ? `<button type="button" class="ghost sm" data-wrel="${p.seq}" style="width:auto;margin:0">Not present</button>` : ''}</td></tr>`).join('');
+    box.innerHTML = `<div class="card noprint"><h2>Draw</h2>
+      <p class="mute">${st.inPool} registered Employees can still be drawn · ${drawn} of ${pz.length} prizes drawn. One prize per person. The draw is made and saved on the server, not in this browser. If the winner is not in the venue, tap Not present: the person is out of the draw and the prize is drawn again.</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)"><span>Sound on the projector display: <b>${st.sound ? 'ON' : 'OFF'}</b><br><span class="mute">Drumroll while the names spin and a fanfare for the winner. After you open the display window, click once anywhere in it so the browser allows sound.</span></span>
+      <button type="button" id="wsnd" class="sm ghost" style="width:110px;flex:none;margin:0">${st.sound ? 'Turn off' : 'Turn on'}</button></div>
+      <div class="gstage"><div class="gk">${lastWon ? 'Winner of ' + esc(lastWon.prize) + (st.next ? ' · next: ' + esc(st.next.prize) : '') : st.next ? 'Next: ' + esc(st.next.prize) : 'All prizes drawn'}</div>
+        <div class="greel ${lastWon ? 'win' : ''}" id="wreel">${lastWon ? grandWinnerHtml(lastWon) : 'Ready'}</div></div>
+      <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:6px">
+        <div style="width:140px"><label for="wpn" style="margin-top:0">Prizes per draw</label><input type="number" id="wpn" min="1" max="${Math.max(left, 1)}" value="${Math.min(WN, Math.max(left, 1))}" inputmode="numeric"></div>
+        <button type="button" id="wdraw" style="width:auto;flex:1;min-width:150px;margin:0" ${st.next && st.inPool ? '' : 'disabled'}>Draw</button>
+        <button type="button" id="wall" class="ghost" style="width:auto;flex:1;min-width:150px;margin:0" ${st.next && st.inPool ? '' : 'disabled'}>Draw all (${left})</button></div>
+      <div class="msg" id="wdmsg"></div>
+      <p class="mute" style="margin-top:14px"><b>Projector display.</b> Open it in its own window, drag it to the second screen and press F11. It shows each draw as it happens. Do not put the control panel on the projector.</p>
+      <a href="${esc(board)}" target="_blank" rel="noopener"><button type="button" class="ghost sm" style="margin-top:0">Open projector display</button></a>
+      <button type="button" class="ghost sm" data-copy="${esc(board)}" style="margin-top:0">Copy display link</button>
+      <h3 style="margin-top:18px">Winners</h3>
+      <div class="scroll"><table class="gt"><thead><tr><th>#</th><th style="text-align:left">Prize</th><th style="text-align:left">Winner</th><th></th></tr></thead><tbody>${rowsHtml}</tbody></table></div></div>`;
+    const note = (t, ok) => { const m = $('#wdmsg'); if (m) showMsg(m, t, ok); };
+    if (WDNOTE) { note(WDNOTE.t, WDNOTE.ok); WDNOTE = null; }
+    box.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copyText(b.dataset.copy, b)));
+    $('#wsnd').addEventListener('click', async () => { try { const s = await call('waivedSound', BOOT.key, !st.sound); if (s.ok) { WD = s; renderWD(); } } catch (e) { note('Connection problem. Please try again.', false); } });
+    const wd = $('#wdraw'), wa = $('#wall'), wn = $('#wpn');
+    const clampN = () => { let n = Math.floor(Number(wn.value)); if (!(n >= 1)) n = 1; if (n > left) n = left; return n; };
+    const labelN = () => { const n = clampN(); wd.textContent = 'Draw ' + n + (n === 1 ? ' prize' : ' prizes'); return n; };
+    wn.addEventListener('input', () => { WN = Math.max(1, Math.floor(Number(wn.value)) || 1); labelN(); }); labelN();
+    const run = async cnt => {
+      wd.disabled = true; wa.disabled = true; wn.disabled = true; $('#wreel').className = 'greel spin'; $('#wreel').textContent = '…';
+      try {
+        const s = await call('waivedDraw', BOOT.key, cnt);
+        if (!s.ok) { note(s.msg, false); wd.disabled = false; wa.disabled = false; wn.disabled = false; $('#wreel').className = 'greel'; $('#wreel').textContent = 'Ready'; return; }
+        const L = s.drawnList && s.drawnList.length ? s.drawnList : [s.drawn], fin = L.length > 1 ? { name: L.length + ' winners', dept: '' } : s.drawn;
+        spinReel($('#wreel'), s.reel.length ? s.reel : [s.drawn.name], fin, () => { WD = s; WDNOTE = { ok: true, t: L.map(x => x.prize + ': ' + x.name).join(' · ') + (s.short ? ' (Only ' + L.length + ' could be drawn: not enough people left.)' : '') + ' Shown on the projector display.' }; renderWD(); });
+      } catch (e) { note('Connection problem. Check the winners table before drawing again.', false); loadWaived(); }
+    };
+    wd.addEventListener('click', () => run(clampN()));
+    wa.addEventListener('click', () => run('all'));
+    box.querySelectorAll('[data-wrel]').forEach(b => two(b, 'Not present', async () => {
+      b.disabled = true;
+      try {
+        const s = await call('waivedRelease', BOOT.key, Number(b.dataset.wrel));
+        if (s.ok) { WD = s; WDNOTE = { ok: true, t: `${s.released.name} is out of the draw (not present). ${s.released.prize} is open again: tap Draw.` }; renderWD(); }
+        else { note(s.msg, false); b.disabled = false; }
+      } catch (e) { note('Connection problem. Please check the winners table.', false); loadWaived(); }
+    }));
+  };
+  const loadWaived = async () => {
+    const box = $('#wv'), keep = $('#wq') ? $('#wq').value : '';
+    let x; try { x = await call('getWaived', BOOT.key); } catch (e) { box.innerHTML = '<div class="card">Connection problem. Please open the tab again.</div>'; return; }
+    if (!x.ok) { box.innerHTML = `<div class="card">${esc(x.msg)}</div>`; return; }
+    WV = x; const c = x.count, tq = x.items.reduce((a, i) => a + i.qty, 0);
+    box.innerHTML = `<div class="card"><h2>Waived prizes</h2><p class="mute">HR / SCM gives the list of prizes that were waived. Type each one here (one line per prize, with the quantity). The Draw card below draws from the registered Employees and shows it on the projector.</p>
+      <form id="wf" class="noprint" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><div style="flex:3;min-width:200px"><label for="wi">Prize</label><input id="wi" type="text" maxlength="120" autocomplete="off"></div><div style="flex:1;min-width:90px"><label for="wn">Qty</label><input id="wn" type="number" min="1" max="999" value="1"></div><button class="sm" id="wb" style="width:auto;margin:0">Add prize</button></form><div class="msg" id="wm"></div>
+      ${x.items.length ? `<div class="scroll"><table><thead><tr><th>#</th><th style="text-align:left">Prize</th><th>Qty</th><th class="noprint"></th></tr></thead><tbody>${x.items.map((i, k) => `<tr><td>${k + 1}</td><td style="text-align:left">${esc(i.item)}</td><td>${i.qty}</td><td class="noprint"><button type="button" class="ghost sm wrm" data-id="${esc(i.id)}" style="width:auto;margin:0">Remove</button></td></tr>`).join('')}</tbody></table></div><p class="mute">${x.items.length} prize${x.items.length === 1 ? '' : 's'}, ${tq} piece${tq === 1 ? '' : 's'} in total.</p>` : '<p class="mute">No waived prizes yet.</p>'}</div>
+      <div id="wdc"></div>
+      <div class="card"><h2>Mark managers from a list</h2><p class="mute">Paste the managers, one name or Employee ID per line (columns copied from Excel work too). Names can be First Last or Last, First. Anyone already registered is marked <b>Manager</b> right away, and the list is kept, so managers who register later are marked automatically. Removing a name from the list does not un-mark anyone: change that in the Registered tab. You can also mark one by one there.</p>
+        <textarea id="mt" rows="7" placeholder="Juan Dela Cruz&#10;Santos, Maria&#10;E1042" style="width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px;border:1px solid #d9cfc0"></textarea>
+        <button type="button" class="sm" id="mb" style="width:auto;margin-top:10px">Save list and mark managers</button><div id="mgs" style="margin-top:10px">${MSUM}</div></div>
+      <div class="card"><h2>Who can be drawn</h2><p class="mute">Registered <b>Employees</b> only: <b>${x.pool.length}</b> people. Left out: Managers <b>${c.Manager}</b> · Execom <b>${c.Execom}</b> · Execom spouses <b>${c.Spouse}</b> · Guests <b>${c.Guest}</b>. Mark Managers in the Registered tab (Type column) and this list updates.</p>
+      <div class="noprint" style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><input id="wq" type="text" placeholder="Search name, department or employee ID" style="flex:1;min-width:220px"><button type="button" class="ghost sm" id="wrf" style="width:auto;margin:0">Refresh</button><button type="button" class="ghost sm" id="wcp" style="width:auto;margin:0">Copy names</button><button type="button" class="ghost sm" id="wpr" style="width:auto;margin:0">Print</button></div>
+      <div class="scroll"><table><thead><tr><th>#</th><th style="text-align:left">Name</th><th style="text-align:left">Department / Project</th><th>Employee ID</th></tr></thead><tbody id="wt"></tbody></table></div></div>`;
+    WD = x.wd; renderWD();
+    $('#mt').value = x.managerText || '';
+    $('#mb').addEventListener('click', async () => {
+      const b = $('#mb'); b.disabled = true; b.textContent = 'Saving…';
+      try {
+        const z = await call('setManagerList', BOOT.key, $('#mt').value);
+        if (!z.ok) { showMsg($('#mgs'), z.msg); b.disabled = false; b.textContent = 'Save list and mark managers'; return; }
+        const L = (t, a, cls) => a.length ? `<p class="${cls || ''}"><b>${t}</b> ${a.map(esc).join(', ')}</p>` : '';
+        MSUM = `<div class="msg ok" style="display:block"><b>${z.saved} name${z.saved === 1 ? '' : 's'} saved.</b> Marked as Manager now: <b>${z.marked.length}</b>${z.already.length ? ' · already Manager: <b>' + z.already.length + '</b>' : ''}${z.pending.length ? ' · not registered yet: <b>' + z.pending.length + '</b> (marked automatically when they register)' : ''}.</div>`
+          + L('Please check by hand (same name found more than once, not marked):', z.ambiguous, 'mute') + L('Not marked, no gender recorded:', z.noGender, 'mute') + L('Not marked, already another type:', z.otherType, 'mute')
+          + (z.marked.length ? `<p class="mute"><b>Marked now:</b> ${z.marked.map(esc).join(', ')}</p>` : '') + (z.pending.length ? `<p class="mute"><b>Waiting for them to register:</b> ${z.pending.map(esc).join(', ')}</p>` : '');
+        await loadWaived();
+      } catch (err) { showMsg($('#mgs'), 'Connection problem. Please tap again.'); b.disabled = false; b.textContent = 'Save list and mark managers'; }
+    });
+    $('#wq').value = keep; $('#wq').addEventListener('input', wDraw); $('#wrf').addEventListener('click', loadWaived);
+    $('#wcp').addEventListener('click', () => copyText(['Name\tDepartment\tEmployee ID'].concat(WV.pool.map(p => [p.n, p.d, p.id].join('\t'))).join('\n'), $('#wcp')));
+    $('#wpr').addEventListener('click', () => { try { window.print(); } catch (e) {} });
+    $('#wf').addEventListener('submit', async e => {
+      e.preventDefault(); const b = $('#wb'); b.disabled = true;
+      try { const z = await call('addWaivedItem', BOOT.key, $('#wi').value, $('#wn').value); if (z.ok) { await loadWaived(); showMsg($('#wm'), 'Prize added.', true); } else showMsg($('#wm'), z.msg); }
+      catch (err) { showMsg($('#wm'), 'Connection problem. Please tap again.'); }
+      if ($('#wb')) $('#wb').disabled = false;
+    });
+    box.querySelectorAll('.wrm').forEach(b => b.addEventListener('click', async () => {
+      if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = 'Tap again to remove'; return; }
+      b.disabled = true;
+      try { const z = await call('removeWaivedItem', BOOT.key, b.dataset.id); if (z.ok) await loadWaived(); else showMsg($('#wm'), z.msg); }
+      catch (err) { showMsg($('#wm'), 'Connection problem. Please tap again.'); b.disabled = false; }
+    }));
+    wDraw();
+  };
+  const show = t => {
+    pollGen++; if (timer) clearTimeout(timer);
+    app.querySelectorAll('.tp').forEach(p => { p.hidden = p.id !== 'tp-' + t; });
+    app.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+    if (t === 'results') pollResults($('#rs'), () => BOOT.page === 'admin' && !$('#tp-results').hidden);
+    if (t === 'reg') loadReg();
+    if (t === 'waived') loadWaived();
+    if (t === 'raffle') loadRaffle();
+    if (t === 'grand') loadGrand();
+  };
+  app.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => show(b.dataset.t)));
+  app.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => show(b.dataset.goto)));
+  app.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copyText(b.dataset.copy, b)));
+  $('#pr').addEventListener('click', () => { try { window.print(); } catch (e) {} });
+  let cmode = r.consMode === 'RUNNERUP' ? 'RUNNERUP' : 'PICK';
+  const cmr = () => {
+    $('#cmP').classList.toggle('on', cmode === 'PICK'); $('#cmR').classList.toggle('on', cmode === 'RUNNERUP');
+    $('#cmd').textContent = cmode === 'PICK' ? 'Now: every voter chooses exactly 5 men and 5 women for the consolation prizes, as before.' : 'Now: voters only choose Star and Outfit. The consolation winners are the next 5 men and 5 women on the Outfit of the Night ranking (see the Live results tab). Only Outfit of the Night has consolation prizes.';
+  };
+  cmr();
+  [['cmP', 'PICK'], ['cmR', 'RUNNERUP']].forEach(([id, m]) => $('#' + id).addEventListener('click', async () => {
+    if (cmode === m) return;
+    try { const x = await call('setConsMode', BOOT.key, m); if (x.ok) { cmode = x.mode; $('#cmm').className = 'msg'; } else showMsg($('#cmm'), x.msg); } catch (e) { showMsg($('#cmm'), 'Connection problem. Please tap again.'); }
+    cmr();
+  }));
+  let jco = !!r.judgeCodeOff;
+  const jcr = () => { $('#jcst').textContent = jco ? 'OFF (testing)' : 'ON'; $('#jcsw').textContent = jco ? 'Turn passcode on' : 'Turn passcode off'; };
+  jcr();
+  $('#jcsw').addEventListener('click', async () => {
+    const b = $('#jcsw'); b.disabled = true;
+    try { const x = await call('judgeCodeSwitch', BOOT.key, !jco); if (x.ok) { jco = x.off; $('#jcm').className = 'msg'; } else showMsg($('#jcm'), x.msg); } catch (e) { showMsg($('#jcm'), 'Connection problem. Please tap again.'); }
+    b.disabled = false; jcr();
+  });
+  let jgs = r.groupNames || [];
+  const jReload = async () => { try { const x = await call('getJudgeStatus', BOOT.key); if (x.ok) { jgs = x.groups; $('#jt').innerHTML = judgeTable(x.judges, x.groups); } else showMsg($('#jtm'), x.msg); } catch (err) { showMsg($('#jtm'), 'Connection problem. Please tap Refresh list.'); } };
+  $('#jtr').addEventListener('click', jReload);
+  $('#jt').addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const cell = b.closest('td');
+    if (b.classList.contains('rjb')) {
+      cell.dataset.old = cell.innerHTML;
+      cell.innerHTML = `<b>Reset ${esc(b.dataset.n)}, ${esc(b.dataset.g)}?</b><div class="mute">They can score it again. The old score is saved in the log.</div><button type="button" class="sm rjy" data-t="${esc(b.dataset.t)}" data-g="${esc(b.dataset.g)}" style="width:auto;margin:4px 6px 0 0">Yes, reset</button><button type="button" class="ghost sm rjn" style="width:auto;margin:4px 0 0 0">No</button>`;
+    } else if (b.classList.contains('rjn')) { cell.innerHTML = cell.dataset.old || ''; }
+    else if (b.classList.contains('rjy')) {
+      b.disabled = true; b.textContent = 'Resetting…';
+      try { const x = await call('resetJudgeGroup', BOOT.key, b.dataset.t, b.dataset.g); showMsg($('#jtm'), x.ok ? 'Reset done. The judge can score that group again.' : x.msg, x.ok); await jReload(); }
+      catch (err) { showMsg($('#jtm'), 'Connection problem. Please tap again.'); b.disabled = false; b.textContent = 'Yes, reset'; }
+    }
+  });
+  $('#pcf').addEventListener('submit', async e => {
+    e.preventDefault();
+    const b = $('#pcb'); b.disabled = true;
+    try { const x = await call('setJudgePasscode', BOOT.key, $('#pc').value); if (x.ok) { $('#pcv').textContent = x.passcode; $('#pc').value = ''; $('#pc').placeholder = x.passcode; showMsg($('#pcm'), 'Passcode saved. The old one no longer works.', true); } else showMsg($('#pcm'), x.msg); }
+    catch (err) { showMsg($('#pcm'), 'Connection problem. Please tap again.'); }
+    b.disabled = false;
+  });
+  const FL = [['REGISTRATION_OPEN', 'Registration / attendance'], ['VOTING_OPEN', 'Star and Outfit of the Night voting (employees, Execom, guests)'], ['JUDGING_OPEN', 'Group presentation scoring (Execom, spouses, guests)'], ['TEST_MODE', 'Test mode: allows Reset test data below. Turn it OFF before the real event']];
+  const flags = r.flags || {};
+  const drawFlags = () => {
+    $('#flags').innerHTML = FL.map(f => `<div style="display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)"><span>${esc(f[1])}<br><b>${f[0] === 'RAFFLE_ENABLED' ? (flags[f[0]] ? 'ENABLED' : 'DISABLED') : f[0] === 'TEST_MODE' ? (flags[f[0]] ? 'ON' : 'OFF') : (flags[f[0]] ? 'OPEN' : 'CLOSED')}</b></span>
+      <button type="button" style="width:110px;flex:none;margin:0" class="sm ${flags[f[0]] ? 'ghost' : ''}" data-flag="${f[0]}">${f[0] === 'RAFFLE_ENABLED' ? (flags[f[0]] ? 'Disable' : 'Enable') : f[0] === 'TEST_MODE' ? (flags[f[0]] ? 'Turn off' : 'Turn on') : (flags[f[0]] ? 'Close' : 'Open')}</button></div>`).join('');
+    $('#tabraffle').style.display = flags.RAFFLE_ENABLED ? '' : 'none';
+    if (typeof syncReset === 'function') syncReset();
+    $('#flags').querySelectorAll('[data-flag]').forEach(b => b.addEventListener('click', async () => {
+      const n = b.dataset.flag; b.disabled = true;
+      try { const s = await call('setFlag', BOOT.key, n, !flags[n]); if (s.ok) flags[n] = s.on; } catch (e) {}
+      drawFlags();
+    }));
+  };
+  let RELBY = '';
+  const buildPrint = pz => {
+    const won = pz.filter(p => p.status === 'Won'), open = pz.filter(p => p.status !== 'Won'), groups = {};
+    open.forEach(p => { const k = p.prize + '|' + p.tier; groups[k] = (groups[k] || 0) + 1; });
+    const blank = n => Array.from({ length: n }, () => '<tr><td class="hw">&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="sig"></td></tr>').join('');
+    return `<h2>${esc(BOOT.eventName || 'ECDC Christmas Party 2026')}: Raffle winners</h2><p class="mute">Printed ${esc(new Date().toLocaleString())}. Use the blank rows for prizes added later or for handwritten changes.</p>
+      <table><thead><tr><th>#</th><th>Prize</th><th>Type</th><th>Winner</th><th>Department</th><th>Drawn</th><th>Released by (SCM) and time</th><th>Received by (signature)</th></tr></thead><tbody>
+      ${won.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.prize)}</td><td>${esc(p.tier)}</td><td>${esc(p.winner)}</td><td>${esc(p.dept)}</td><td>${esc(p.drawnAt)}</td><td>${p.claimed ? esc(p.by) + '<br>' + esc(p.claimedAt) : ''}</td><td class="sig"></td></tr>`).join('')}${blank(6)}</tbody></table>
+      <h3>Prizes not yet drawn</h3>${open.length ? '<table><thead><tr><th>Prize</th><th>Type</th><th>Qty</th></tr></thead><tbody>' + Object.keys(groups).map(k => { const a = k.split('|'); return `<tr><td>${esc(a[0])}</td><td>${esc(a[1])}</td><td>${groups[k]}</td></tr>`; }).join('') + '</tbody></table>' : '<p>None. All prizes have winners.</p>'}`;
+  };
+  const loadRaffle = async () => {
+    const box = $('#rf'); let r2;
+    try { r2 = await call('getRaffle', BOOT.key); } catch (e) { box.innerHTML = '<div class="card">Connection problem. Please try again.</div>'; return; }
+    if (!r2.ok || !r2.enabled) { box.innerHTML = '<div class="card">' + esc(r2.msg || 'The raffle is disabled. Enable it in Open / close.') + '</div>'; return; }
+    const pz = r2.prizes, count = (t, s) => pz.filter(p => p.tier === t && p.status === s).length;
+    box.innerHTML = `<div class="card noprint"><h2>Raffle</h2>
+      <p class="mute">${r2.eligible} registered attendees can still win · Minor: ${count('Minor', 'Available')} left, ${count('Minor', 'Won')} drawn · Major: ${count('Major', 'Available')} left, ${count('Major', 'Won')} drawn. One prize per person. Winners are shown only on this panel.</p></div>
+      <div class="card noprint"><h2>Draw</h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+          <div style="flex:1;min-width:120px"><label for="dt">Prize type</label><select id="dt"><option>Minor</option><option>Major</option></select></div>
+          <div style="flex:1;min-width:100px"><label for="dc">How many</label><input type="number" id="dc" min="1" max="50" value="5"></div>
+          <button type="button" id="dgo" style="flex:1;min-width:140px;margin:0">Draw now</button></div>
+        <div class="msg" id="dm"></div><div id="dres"></div></div>
+      <div class="card noprint"><h2>Add prizes</h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+          <div style="flex:3;min-width:160px"><label for="pn">Prize</label><input type="text" id="pn" placeholder="e.g. Rice cooker"></div>
+          <div style="flex:1;min-width:110px"><label for="pt">Type</label><select id="pt"><option>Minor</option><option>Major</option></select></div>
+          <div style="flex:1;min-width:80px"><label for="pq">Qty</label><input type="number" id="pq" min="1" max="100" value="1"></div>
+          <button type="button" id="pgo" style="flex:1;min-width:120px;margin:0" class="ghost">Add</button></div>
+        <div class="msg" id="pm"></div></div>
+      <div class="card noprint"><h2>Prizes and winners</h2>${pz.length ? `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:10px"><div style="flex:2;min-width:180px"><label for="relby">Released by (SCM staff name, needed when ticking Claimed)</label><input type="text" id="relby" value="${esc(RELBY)}"></div><button type="button" id="plbtn" class="ghost" style="flex:1;min-width:150px;margin:0">Print winners list</button></div><div class="msg" id="pm2"></div><div class="scroll"><table><thead><tr><th>Prize</th><th>Type</th><th>Winner</th><th>Claimed</th><th></th></tr></thead><tbody>
+        ${pz.map(p => `<tr><td>${esc(p.prize)}</td><td>${esc(p.tier)}</td><td>${p.status === 'Won' ? esc(p.winner) + ' <span class="mute">' + esc(p.dept) + '</span>' : '<span class="mute">not drawn</span>'}</td>
+          <td>${p.status === 'Won' ? `<input type="checkbox" data-cl="${esc(p.id)}" ${p.claimed ? 'checked' : ''}>${p.claimed ? `<br><span class="mute" style="font-size:12px">${esc(p.by)} · ${esc(p.claimedAt)}</span>` : ''}` : ''}</td>
+          <td>${p.status === 'Won' ? `<button type="button" class="ghost sm" data-rd="${esc(p.id)}">Redraw</button> <button type="button" class="ghost sm" data-ab="${esc(p.id)}">Not present in venue</button>${p.tier === 'Major' ? ` <button type="button" class="ghost sm" data-wv="${esc(p.id)}">Waived</button>` : ''}` : `<button type="button" class="ghost sm" data-rm="${esc(p.id)}">Remove</button>`}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mute">No prizes yet. Add some above. You can add more at any time, even during the party.</p>'}</div><div id="plist"></div>`;
+    $('#dt').addEventListener('change', () => { $('#dc').value = $('#dt').value === 'Minor' ? 5 : 1; });
+    $('#dgo').addEventListener('click', async () => {
+      const b = $('#dgo'); b.disabled = true;
+      try {
+        const d = await call('drawPrizes', BOOT.key, $('#dt').value, Number($('#dc').value));
+        if (!d.ok) { showMsg($('#dm'), d.msg); b.disabled = false; return; }
+        await loadRaffle();
+        $('#dres').innerHTML = `<div class="winner"><p class="mute">Just drawn</p>${d.drawn.map(x => `<p><b>${esc(x.name)}</b> <span class="mute">${esc(x.dept)}</span><br>${esc(x.prize)}</p>`).join('')}${d.short ? '<p class="mute">Fewer than requested were drawn: prizes or eligible attendees ran out.</p>' : ''}</div>`;
+      } catch (e) { showMsg($('#dm'), 'Connection problem. Please check the list below before drawing again.'); b.disabled = false; }
+    });
+    $('#pgo').addEventListener('click', async () => {
+      const b = $('#pgo'); b.disabled = true;
+      try { const s = await call('addPrize', BOOT.key, $('#pn').value, $('#pt').value, Number($('#pq').value)); if (!s.ok) { showMsg($('#pm'), s.msg); b.disabled = false; return; } await loadRaffle(); }
+      catch (e) { showMsg($('#pm'), 'Connection problem. Please try again.'); b.disabled = false; }
+    });
+    box.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', async () => { b.disabled = true; try { await call('removePrize', BOOT.key, b.dataset.rm); } catch (e) {} loadRaffle(); }));
+    box.querySelectorAll('[data-rd]').forEach(b => b.addEventListener('click', async () => {
+      b.disabled = true;
+      try { const s = await call('redrawPrize', BOOT.key, b.dataset.rd); await loadRaffle(); if (s.ok) $('#dres').innerHTML = `<div class="winner"><p class="mute">Redrawn</p><p><b>${esc(s.name)}</b> <span class="mute">${esc(s.dept)}</span><br>${esc(s.prize)}</p></div>`; else showMsg($('#dm'), s.msg); } catch (e) { loadRaffle(); }
+    }));
+    box.querySelectorAll('[data-ab]').forEach(b => b.addEventListener('click', async () => {
+      if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Sure? Tap again'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Not present in venue'; } }, 4000); return; }
+      b.disabled = true;
+      try { const s = await call('absentPrize', BOOT.key, b.dataset.ab); await loadRaffle(); if (s.ok) $('#dres').innerHTML = `<div class="winner"><p class="mute">${esc(s.absent)} is not in the venue (removed from all draws). New winner</p><p><b>${esc(s.name)}</b> <span class="mute">${esc(s.dept)}</span><br>${esc(s.prize)}</p></div>`; else showMsg($('#dm'), s.msg); } catch (e) { loadRaffle(); }
+    }));
+    box.querySelectorAll('[data-wv]').forEach(b => b.addEventListener('click', async () => {
+      if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Sure? Tap again'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Waived'; } }, 4000); return; }
+      b.disabled = true;
+      try { const s = await call('waivePrize', BOOT.key, b.dataset.wv); await loadRaffle(); if (s.ok) $('#dres').innerHTML = `<div class="winner"><p class="mute">Waived by ${esc(s.waivedBy)}</p><p><b>${esc(s.prize)}</b> is back in the pool. Draw it again at the end.</p></div>`; else showMsg($('#dm'), s.msg); } catch (e) { loadRaffle(); }
+    }));
+    box.querySelectorAll('[data-cl]').forEach(c => c.addEventListener('change', async () => {
+      const rb = $('#relby'); RELBY = rb ? rb.value.trim() : RELBY;
+      if (c.checked && !RELBY) { c.checked = false; showMsg($('#pm2'), 'Enter who released the prize (SCM staff name) first.'); return; }
+      try { const s = await call('setClaimed', BOOT.key, c.dataset.cl, c.checked, RELBY); if (!s.ok) { c.checked = !c.checked; showMsg($('#pm2'), s.msg); return; } await loadRaffle(); } catch (e) { c.checked = !c.checked; }
+    }));
+    const rbx = $('#relby'); if (rbx) rbx.addEventListener('input', () => { RELBY = rbx.value; });
+    const plb = $('#plbtn'); if (plb) plb.addEventListener('click', async () => {
+      try {
+        const f = await call('getRaffle', BOOT.key); if (!f.ok || !f.enabled) return;
+        $('#plist').innerHTML = buildPrint(f.prizes);
+        document.body.classList.add('printlist');
+        const done = () => { document.body.classList.remove('printlist'); window.removeEventListener('afterprint', done); };
+        window.addEventListener('afterprint', done); setTimeout(done, 120000);
+        window.print();
+      } catch (e) { showMsg($('#pm2'), 'Connection problem. Please try again.'); }
+    });
+  };
+  /* ---- Grand prize raffle (HR + SCM supply the names by hand) ---- */
+  let GS = null, GDRAFT = null, GNOTE = null, GRELBY = '', GDIRTY = false;
+  const loadGrand = async st => {
+    const box = $('#gd');
+    if (!st) { try { st = await call('getGrand', BOOT.key); } catch (e) { box.innerHTML = '<div class="card">Connection problem. Please try again.</div>'; return; } }
+    if (!st.ok) { box.innerHTML = '<div class="card">' + esc(st.msg) + '</div>'; return; }
+    GS = st; renderGrand();
+  };
+  const stashGrand = () => {
+    const n = $('#gnames'); if (!n) return;
+    GDRAFT = { names: n.value, count: Number($('#gnp').value) || 1, order: $('#gord').value, prizes: Array.from(app.querySelectorAll('.gpn')).map(x => x.value) };
+  };
+  const renderGrand = () => {
+    const st = GS, box = $('#gd'), pz = st.prizes, drawn = pz.filter(p => p.status === 'Won').length;
+    const board = url('grandboard', '&bk=' + encodeURIComponent(st.bk));
+    const lp = st.last && pz.find(p => p.slot === st.last.slot);
+    const lastWon = lp && lp.status === 'Won' && lp.seq === st.last.seq ? lp : null;
+    const dr = GDRAFT && !st.locked ? GDRAFT : { names: st.text, count: pz.length || 5, order: st.order, prizes: st.prizeNames.map((n, i) => n === 'Grand Prize ' + (i + 1) ? '' : n) };
+    GDIRTY = !!(GDRAFT && !st.locked);
+    const two = (b, label, fn) => b.addEventListener('click', () => {
+      if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Sure? Tap again'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = label; } }, 4000); return; }
+      fn(b);
+    });
+    const note = (t, ok) => { const m = $('#gmsg'); if (m) showMsg(m, t, ok); };
+    const rowsHtml = pz.map(p => `<tr><td>${p.slot}</td><td>${esc(p.prize)}</td>
+      <td>${p.status === 'Won' ? '<b>' + esc(p.name) + '</b> <span class="mute">' + esc(p.dept) + '</span>' : '<span class="mute">not drawn</span>'}</td>
+      <td>${p.status === 'Won' ? `<input type="checkbox" data-cl="${p.slot}" ${p.claimed ? 'checked' : ''}>${p.claimed ? `<br><span class="mute" style="font-size:12px">${esc(p.by)} · ${esc(p.claimedAt)}</span>` : ''}` : ''}</td>
+      <td>${p.status === 'Won' ? (st.requirePresent ? `<button type="button" class="ghost sm" data-rel="${p.slot}" data-why="Not present">Not present</button> ` : '') + `<button type="button" class="ghost sm" data-rel="${p.slot}" data-why="Waived">Waived</button>` : ''}</td></tr>`).join('');
+    box.innerHTML = `<div class="card noprint"><h2>Grand prize raffle</h2>
+      <p class="mute">${st.names} names · ${pz.length} prizes · ${st.inPool} still in the pool · ${drawn} of ${pz.length} drawn · ${st.locked ? 'List locked, code <b>' + esc(st.fp) + '</b>' : 'List not locked yet'}. One prize per person. The draw is made and saved on the server, not in this browser.</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)"><span>Winner must be present in the venue: <b>${st.requirePresent ? 'ON' : 'OFF'}</b><br><span class="mute">${st.requirePresent ? 'If the winner is not there, tap Not present: the person is removed and the prize is drawn again.' : 'An absent winner keeps the prize and claims it later at SCM.'}</span></span>
+      <button type="button" id="gpres" class="sm ghost" style="width:110px;flex:none;margin:0">${st.requirePresent ? 'Turn off' : 'Turn on'}</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)"><span>Sound on the projector display: <b>${st.sound ? 'ON' : 'OFF'}</b><br><span class="mute">Drumroll while the names spin and a fanfare for the winner. After you open the display window, click once anywhere in it so the browser allows sound.</span></span>
+      <button type="button" id="gsnd" class="sm ghost" style="width:110px;flex:none;margin:0">${st.sound ? 'Turn off' : 'Turn on'}</button></div></div>
+    ${st.locked ? `<div class="card noprint"><h2>Draw</h2>
+      <div class="gstage"><div class="gk">${lastWon ? 'Winner of ' + esc(lastWon.prize) + (st.next ? ' · next: ' + esc(st.next.prize) : '') : st.next ? 'Next: ' + esc(st.next.prize) : 'All prizes drawn'}</div>
+        <div class="greel ${lastWon ? 'win' : ''}" id="greel">${lastWon ? grandWinnerHtml(lastWon) : 'Ready'}</div></div>
+      <button type="button" id="gdraw" ${st.next && st.inPool ? '' : 'disabled'}>${st.next ? 'Draw ' + esc(st.next.prize) : 'Draw'}</button>
+      <div class="msg" id="gmsg"></div>
+      <p class="mute" style="margin-top:14px"><b>Projector display.</b> Open it in its own window, drag it to the second screen and press F11. It shows each draw as it happens. Do not put the control panel on the projector.</p>
+      <a href="${esc(board)}" target="_blank" rel="noopener"><button type="button" class="ghost sm" style="margin-top:0">Open projector display</button></a>
+      <button type="button" class="ghost sm" data-copy="${esc(board)}" style="margin-top:0">Copy display link</button>
+      ${st.seq === 0 ? '<button type="button" class="ghost sm" id="gunlock" style="margin-top:0">Unlock to edit the list</button>' : ''}</div>
+    <div class="card noprint"><h2>Winners</h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:10px"><div style="flex:2;min-width:180px"><label for="grelby">Released by (SCM staff name, needed when ticking Claimed)</label><input type="text" id="grelby" value="${esc(GRELBY)}"></div>
+        <button type="button" id="gcopy" class="ghost" style="flex:1;min-width:150px;margin:0">Copy winners list</button></div>
+      <div class="scroll"><table class="gt"><thead><tr><th>#</th><th>Prize</th><th>Winner</th><th>Claimed</th><th></th></tr></thead><tbody>${rowsHtml}</tbody></table></div></div>` : `<div class="card noprint"><h2>1 · Names and prizes</h2>
+      <p class="mute">Paste the names from HR and SCM, one person per line: Name, Department, Employee ID (department and ID are optional). Columns pasted straight from Excel also work. Lines that are exactly the same are removed.</p>
+      <label for="gnames">Names</label><textarea id="gnames" rows="10" style="width:100%;font:15px 'DM Sans',sans-serif;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)">${esc(dr.names)}</textarea><div class="mute" id="gcnt"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:130px"><label for="gnp">Number of grand prizes</label><input type="number" id="gnp" min="1" max="50" value="${dr.count}"></div>
+        <div style="flex:2;min-width:200px"><label for="gord">Draw order</label><select id="gord"><option value="countdown" ${dr.order === 'countdown' ? 'selected' : ''}>Countdown: the last prize first, Grand Prize 1 at the end</option><option value="forward" ${dr.order === 'forward' ? 'selected' : ''}>In order: Grand Prize 1 first</option></select></div></div>
+      <label>Prize names (optional)</label><div id="gpz"></div>
+      <button type="button" id="gsave">Save names and prizes</button>
+      <div class="msg" id="gmsg"></div></div>
+    <div class="card noprint"><h2>2 · Lock the list</h2>
+      <p class="mute">Lock it when HR and SCM have checked the list. A short list code appears on the projector, so everyone can see the list did not change. After locking, names cannot be edited.</p>
+      <button type="button" id="glock" ${st.names && pz.length ? '' : 'disabled'}>Lock the list</button></div>`}
+    <div class="card noprint"><details><summary>Draw log (latest first)</summary><div class="scroll"><table><thead><tr><th>Time</th><th>#</th><th>Action</th><th>Prize</th><th>Person</th><th>Note</th></tr></thead><tbody>
+      ${st.log.map(l => `<tr><td>${esc(l.at)}</td><td>${l.seq || ''}</td><td>${esc(l.action)}</td><td>${esc(l.prize)}</td><td>${esc(l.name)}</td><td style="white-space:normal">${esc(l.note)}</td></tr>`).join('') || '<tr><td colspan="6" class="mute">Nothing yet.</td></tr>'}</tbody></table></div></details></div>
+    <div class="card noprint"><h2>Reset grand prize test data</h2>
+      <p class="mute">Clears the names, prizes, winners and log, and unlocks the list. Works only while Test mode is ON (see Open / close). Never use it at the real event.</p>
+      <label for="grk">Type RESET to confirm</label><input type="text" id="grk" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button type="button" id="grgo" class="ghost" disabled>Reset grand prize data</button></div>`;
+    if (GNOTE) { note(GNOTE.t, GNOTE.ok); GNOTE = null; }
+    box.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copyText(b.dataset.copy, b)));
+    $('#gpres').addEventListener('click', async () => {
+      stashGrand(); $('#gpres').disabled = true;
+      try { const s = await call('grandSettings', BOOT.key, !GS.requirePresent); if (s.ok) GS = s; } catch (e) {}
+      renderGrand();
+    });
+    $('#gsnd').addEventListener('click', async () => {
+      stashGrand(); $('#gsnd').disabled = true;
+      try { const s = await call('grandSound', BOOT.key, !GS.sound); if (s.ok) GS = s; } catch (e) {}
+      renderGrand();
+    });
+    if (!st.locked) {
+      const drawPz = () => {
+        const n = Math.max(1, Math.min(50, Number($('#gnp').value) || 1)), cur = Array.from(app.querySelectorAll('.gpn')).map(x => x.value);
+        $('#gpz').innerHTML = Array.from({ length: n }, (_, i) => `<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><b style="width:28px">${i + 1}</b><input type="text" class="gpn" maxlength="80" placeholder="Grand Prize ${i + 1}" value="${esc(cur[i] != null ? cur[i] : (dr.prizes[i] || ''))}"></div>`).join('');
+      };
+      const count = () => { const c = $('#gnames').value.split(/\r?\n/).filter(l => l.trim()).length; $('#gcnt').textContent = c + ' line' + (c === 1 ? '' : 's') + ' pasted'; };
+      drawPz(); count();
+      $('#gnames').addEventListener('input', () => { GDIRTY = true; count(); });
+      $('#gnp').addEventListener('input', () => { GDIRTY = true; drawPz(); });
+      $('#gord').addEventListener('change', () => { GDIRTY = true; });
+      $('#gpz').addEventListener('input', () => { GDIRTY = true; });
+      $('#gsave').addEventListener('click', async () => {
+        const b = $('#gsave'); b.disabled = true;
+        const pn = Array.from(app.querySelectorAll('.gpn')).map((x, i) => x.value.trim() || 'Grand Prize ' + (i + 1));
+        try {
+          const s = await call('grandSave', BOOT.key, $('#gnames').value, pn, $('#gord').value);
+          if (!s.ok) { note(s.msg, false); b.disabled = false; return; }
+          GDRAFT = null; GS = s;
+          GNOTE = { ok: true, t: `Saved: ${s.names} names and ${s.prizes.length} prizes.` + (s.dups ? ` ${s.dups} repeated line${s.dups === 1 ? '' : 's'} removed.` : '') + (s.sameName ? ` ${s.sameName} name${s.sameName === 1 ? ' appears' : 's appear'} more than once with a different department or ID. Please check they are different people.` : '') + ' Now lock the list below.' };
+          renderGrand();
+        } catch (e) { note('Connection problem. Please check the list before locking.', false); b.disabled = false; }
+      });
+      two($('#glock'), 'Lock the list', async b => {
+        if (GDIRTY) { delete b.dataset.sure; b.textContent = 'Lock the list'; note('You changed the list or prizes but did not save. Press Save names and prizes first.', false); return; }
+        b.disabled = true;
+        try { const s = await call('grandLock', BOOT.key); if (!s.ok) { note(s.msg, false); b.disabled = false; return; } GS = s; GDRAFT = null; renderGrand(); }
+        catch (e) { note('Connection problem. Please check the list status.', false); b.disabled = false; }
+      });
+    } else {
+      const ub = $('#gunlock');
+      if (ub) two(ub, 'Unlock to edit the list', async b => {
+        b.disabled = true;
+        try { const s = await call('grandUnlock', BOOT.key); if (!s.ok) { note(s.msg, false); b.disabled = false; return; } GS = s; GDRAFT = null; renderGrand(); }
+        catch (e) { note('Connection problem. Please try again.', false); b.disabled = false; }
+      });
+      const gd = $('#gdraw');
+      gd.addEventListener('click', async () => {
+        gd.disabled = true; if (ub) ub.disabled = true;
+        $('#greel').className = 'greel spin'; $('#greel').textContent = '…';
+        try {
+          const s = await call('grandDraw', BOOT.key);
+          if (!s.ok) { note(s.msg, false); gd.disabled = false; if (ub) ub.disabled = false; $('#greel').className = 'greel'; $('#greel').textContent = 'Ready'; return; }
+          spinReel($('#greel'), s.reel.length ? s.reel : [s.drawn.name], s.drawn, () => { GS = s; GNOTE = { ok: true, t: s.drawn.prize + ': ' + s.drawn.name + '. Shown on the projector display.' }; renderGrand(); });
+        } catch (e) { note('Connection problem. Check the winners table before drawing again.', false); loadGrand(); }
+      });
+      box.querySelectorAll('[data-rel]').forEach(b => two(b, b.dataset.why, async () => {
+        b.disabled = true;
+        try {
+          const s = await call('grandRelease', BOOT.key, Number(b.dataset.rel), b.dataset.why);
+          if (s.ok) { GS = s; GNOTE = { ok: true, t: `${s.released.name} is out of the draw (${s.released.reason.toLowerCase()}). ${s.released.prize} is open again: tap Draw.` }; renderGrand(); }
+          else { note(s.msg, false); b.disabled = false; }
+        } catch (e) { note('Connection problem. Please check the winners table.', false); loadGrand(); }
+      }));
+      box.querySelectorAll('[data-cl]').forEach(c => c.addEventListener('change', async () => {
+        const rb = $('#grelby'); GRELBY = rb ? rb.value.trim() : GRELBY;
+        if (c.checked && !GRELBY) { c.checked = false; note('Enter the SCM staff name (Released by) first.', false); return; }
+        try { const s = await call('grandClaim', BOOT.key, Number(c.dataset.cl), c.checked, GRELBY); if (!s.ok) { c.checked = !c.checked; note(s.msg, false); return; } GS = s; renderGrand(); }
+        catch (e) { c.checked = !c.checked; }
+      }));
+      const rbx = $('#grelby'); if (rbx) rbx.addEventListener('input', () => { GRELBY = rbx.value; });
+      $('#gcopy').addEventListener('click', () => {
+        const lines = [`${st.event || 'ECDC'} · Grand Prize winners (list code ${st.fp})`].concat(pz.map(p => `${p.prize}: ` + (p.status === 'Won' ? p.name + (p.dept ? ' (' + p.dept + ')' : '') + (p.claimed ? ' [claimed, released by ' + p.by + ']' : '') : 'not drawn yet')));
+        copyText(lines.join('\n'), $('#gcopy'));
+      });
+    }
+    const rk = $('#grk'), rg = $('#grgo'), syncG = () => { rg.disabled = !(st.testMode && rk.value.trim() === 'RESET'); };
+    rk.addEventListener('input', syncG); syncG();
+    rg.addEventListener('click', async () => {
+      rg.disabled = true;
+      try { const s = await call('grandReset', BOOT.key, rk.value.trim()); if (s.ok) { GS = s; GDRAFT = null; GNOTE = { ok: true, t: 'Done. Grand prize test data is cleared.' }; renderGrand(); } else { note(s.msg || 'Could not reset.', false); } }
+      catch (e) { note('Connection problem. Please check before trying again.', false); }
+    });
+  };
+  const syncReset = () => { const k = $('#rsk'), b = $('#rsgo'); if (!k || !b) return; b.disabled = !(flags.TEST_MODE && k.value.trim() === 'RESET'); };
+  $('#rsk').addEventListener('input', syncReset);
+  $('#rsgo').addEventListener('click', async () => {
+    const b = $('#rsgo'); b.disabled = true;
+    try {
+      const s = await call('resetAll', BOOT.key, $('#rsk').value.trim());
+      if (s.ok) { $('#rsk').value = ''; showMsg($('#rsm'), 'Done. All test registrations, votes, scores and winners are cleared.', true); }
+      else showMsg($('#rsm'), s.msg);
+    } catch (e) { showMsg($('#rsm'), 'Connection problem. Please check before trying again.'); }
+    syncReset();
+  });
+  drawFlags();
+  show('links');
+}
+
+/* ---------------- Grand prize: reel, confetti and the projector display ---------------- */
+function spinReel(el, names, fin, done) {
+  const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches, dur = reduce ? 300 : 4200, t0 = performance.now();
+  const pick = () => { try { const a = new Uint32Array(1); crypto.getRandomValues(a); return names[a[0] % names.length]; } catch (e) { return names[Math.floor(Math.random() * names.length)]; } };
+  el.classList.remove('win'); el.classList.add('spin');
+  (function tick() {
+    const t = performance.now() - t0;
+    if (t >= dur || !names.length) { el.classList.remove('spin'); el.classList.add('win'); el.innerHTML = grandWinnerHtml(fin); done(); return; }
+    el.textContent = pick(); setTimeout(tick, 60 + Math.pow(t / dur, 3) * 420);
+  })();
+}
+function grandWinnerHtml(w) { return esc(w.name) + (w.dept ? '<small>' + esc(w.dept) + '</small>' : ''); }
+function confettiOn(c, cnt) {
+  if (!c || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const x = c.getContext('2d'); c.width = c.offsetWidth; c.height = c.offsetHeight;
+  const cols = c.dataset.cols ? c.dataset.cols.split(',') : ['#d9a21b', '#a3152d', '#ffe08a', '#ffffff'], P = [], k = c.width > 1200 ? 2 : 1;
+  for (let i = 0; i < (cnt || 160); i++) P.push({ x: c.width / 2, y: c.height * .45, vx: (Math.random() - .5) * 16 * k, vy: (-Math.random() * 14 - 3) * k, s: (6 + Math.random() * 7) * k, c: cols[i % cols.length], r: Math.random() * 6 });
+  let f = 0;
+  (function a() {
+    x.clearRect(0, 0, c.width, c.height);
+    P.forEach(p => { p.vy += .35 * k; p.x += p.vx; p.y += p.vy; p.r += .2; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); });
+    if (++f < 140 * k) requestAnimationFrame(a); else x.clearRect(0, 0, c.width, c.height);
+  })();
+}
+
+/* ---- Projector display (concept B: bright celebration), sound and logo ---- */
+const ECDC_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAApQAAADRAgMAAAAPq8pZAAAADFBMVEUAAAACIUfyrgAAAAA4Iq/KAAAAAXRSTlMAQObYZgAACltJREFUeNrtXTuO47oSPSQowJiIF5Bzhw93FZwdKDAvXjhL8VImHnegJTB4a3ixcztQNDAgwbyBfhQ/sqx2t2uAFtBoyaSkYvHUIVksUkBwFMABtA4e/MIA7MhLmQPYUJeSqajsxKQUAMgBk0dshx4wfSmz9t+GtpRFyqgoScn6kwNlKfP+ZEdYSqb6sw1hKfMZtqcjpRpPD2SlzJzzHVkpC+d8Q1XKbL4bQkRKOUk50JSSqUnKjqaUPQ2V9IDJAxqqQe/gge2UBM2H+zRUUzQf7quyomg+3KMhayjyOvdo6EKS1/mUhhxVUgImn6qyocnr3B3fjjREDJg8QUO0gMmjjE4NmNxVpfUSd6Sk7Me3Fy9xQ0rKGA2RAiZP0RApYPIUDZECJk/REClg8iQNUQImD2movb5RAqYIaKhX7eEQBeZWpR5l31JZjt3/bz9j9/3jXvx9iKXygIb68e5pLTDDcuxn8/9yzr8doqnc71gO493rSmCyUNmsmL1j1DD/GU/l/fjW+G63tcDMo7iaO77Ncso3ANwb3zqaOKxjTLVMv9HG42cilXs05JR6HTCz6K9y9p7dLPH9Z0iwEbfbOmDKBJUsqfJNiix5nIbWAzNetwxLqnyXSuVTGiqCex8EJntI+GWdm10n5SX9js2jrQRWAzOFrk2XYqIscnpiUz4PzM0dhfAEDQ3m8yAw5ZPmv6epPEFDo/nsnmA8d81n/k2HpPd/UOOT+pgLeP3wuPd/HTAZPuLY8RlVrgIm3mHki7z/8D2Yt08d/HA84P13x7sPA1N8iPwbHvRbLj4wP+PYLFWz39F8T094lZY3S6SMTaRQGaKJ1ETK7BBtGIjFLfk8deXoaVvx3/SwB8D/D5HUwPsfYcywKprZkvv+JvNIR8i7/AEA3AfdJcKY7wVmNZt6irTKd0jKV8NnAZM/lHyJ1sfH8/rtISlNtD42tKJLQrfblYRTaypAmaiKAyUp6xRR7ChJWaWIYkNIShujXxLA5HM0RAaY/G5LRgGYYt52ngLM+rj+3t//eLos4/koAHN8vU0M0igAkwe2kxEEJg9oqFgATPEq60m73SLAZDrIdTaf2bHLKTImX+Cnfz0w+YJ5kNc35b6UiiRj8gXzIK8HJo8uo6AGTL5gSun1wORLnIwvByZfMl34cmDyezQECqEmfPnM64mGlGI+E5EaL2b9nzca1pMlx7u7ccLi5VLK5Hj38GJYYt77TwSWofc/osqXw3KUMh04+HpYjlKmAwdfD8vA+18TZMuQyatFbJmcSfmc/mXM7RaBZfPaXvAFFGHpSRlTJSflgUnV5OvZ0reeEh/Bllmx3uDawNK73n8KsJxKWYImLKfefxCF5X3v/+sb8amU0YkUErB0pWxAFZZ3vf8kYOlIWUcdHCRg6UhZRkflnwTLpbEGNurg+CxYLo01uET9rE+B5SOBeHyZqrMlbCkeWqOgsD5S5ycA3ER85587sIzMpLT9ibarv9VztfdrVui/fy3f+YcUW4ZSyo9iy/uDkOvynX/Uaxrx67qdf1auNPyYYduVz6mSP9G7Wr2HM/kcw2w+zXhOj9R4ESHch4zHfkwZ+Nx0z+Fx4zEPJyyOqi/mXNbPgaV9T7W3KxSy+AT+Gk6v8PzOxq2TREWne57ZA24W0OX1jvXk0emeNZzevCPq9pYsAx95MvCzrukB2/XGkwTXqWeiPLJAe11Xw6wwntu8+RyGXUEiAevrYFmthmUKXb9HVi/CfSLWdTXqdwSD31KpvKuhLNwnYuXAzCyIs09113+kVsBepqunx+et7QFfFv42qdLgbJrKvWJe3s2WEb3Nq/L2w1uQgGCNAvfKad7fAw5iye44WN3VH79/RFfqs+mSkbrsV4LcOBCsEHnhuMf1D5XkBma9MHWafG+gsytImbTFKyEpm6QtnghJOQh3obxbTbL9upHan6hORD1dae1IVcadZSdaUtZxT+OB2E5pZWyoe6O2n1sTG+teqUnZk5EgCcuhr36J2M+BnJS9MnOKsBy9WVWgzCtBKUMyOlHcPTYgowNFKWuPjG40dzU2szHrVKS8TJV5pSml1wc+Ed25vPoTdi6PbQ9BcUf9kmRXYy4260T3Sw/mT/jSgzOIvBH+asZIRlfKX3O5kIRlEBf8R3wZpyejG+1vIdUUYRlG6pQEYRlK2fwRXxKzhh4sIxFbF3qwjEhp6cHy6/g6vo6v4+v4Or6O+LHVGlutAa1ad7UGsC3ACuRgGtB6z/QeyJEBWYFMa7UdswBsDwB6D2RaowArMt1FBmgFphVYga3KtFaZQpFpXQw772f7NiI702gvtAaQAVutVQ5sFZhCztFGuakMEgxAhgJMZe13CwQKBjCAFVCQCkUGCUi0WdoAPsH6bfMloAQACagtAIYcAlsIASUBSEiIfiaEqRwomILCHhJ7oGAAsAekAgDJ2jwSylkBK4b/oo/Pk8PUigBQgQ0h8gJQwx1qMgszzsZ0H2hQSH29gbUecga0F8qLXBRggIjsxKvcbCqM+Y8sNyjd+5nju5PtE2Rqs2PVl0mhrQXpOfe7B4DjeDTtH4aPR8i67J58ZPZoj6jf2BB9ci7PJSDP5fDyRgKwRwDHY+t26P6rsxkCVoDzsYQA6rf6DQDk2UDYN8AeTRs4U5eifYxC9xacjQRzdKk6J5GFAarGG553J7Jq0qFrJgzNMpVElYpxMxXQWDZcdA83TgUqU8V3UWoTB2iaRFyYkwWimuBDRoJVGIJwWQVAVhP3rg1jvZuplAbn7ufzmJ91Pw4SGFuGIhQTV7IaSsRmYwUtajMtvumh7VahAJSjy73vh5FzW3CMWVBNFB2NrqhS9mgi0/ImLBuH1i2X+oEGDQCTdT8yOxNVOaYNbK77dNFWn2qArVbRMrCOCDqhHTZiPYT4WNw8ttSoLWa2n1mLLOc3tdoWrjZj66Y0DLRyVw4Zt84aB5eNT2oWwGXAcbN4F3ppZ0JEmzR8zHAhAl0M3/aIRh9aw+YWS/Y2tr0XW9uI5SGbFx/btmV14PgGnH2lsPH+euaTHcyODHc8Tv4LoBkdzOejia5Ys6XsnX2qz6x6+drGk6dDZY0a32B6TLEgi689vzU8vzlwtCyClkYAx76yKgnpfafIjFLuBz1v25Z/6JN1907JkTnSTCtINEs/ZJCpBeBoon4iEX95vHvTZmkc8nSDI63ztP9FK6wC1KhgNd4sp/Uy7gPTplhAwahWIdazCVMNr+2zzEZXs5F4QgUbJQHpErFkHSaG6m+7q9XI6kYpAwDsOwAp2wez78p5qgLy4bV9FkAIBoBpBeiO9rRW0BqmUNWo4K1WkwqSChBi7GBUIm86nfZlMrKoel0qAAodnZjcosq6pyO3I+q3QMP6hDGLZUULBBsiJZvqd0LpVQbTsMLpZLWtn1HWWxfVuG2PHSqnAQxg4TXQLvkOWeai6qu5pQrNWLDBNivPOqrucU7b03SkWsEOt4+6Vw0aWGMHy7CjWKWJh843w/yrDSW2qAHjNBfWwACo/hpLX8N60coixnny/R9qecbxL4+1CY4G9uKRAAAAAElFTkSuQmCC';
+const SND = { ctx: null, on: false };
+function sndReady() { return !!(SND.ctx && SND.ctx.state === 'running'); }
+function sndArm() {
+  try { if (!SND.ctx) SND.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (SND.ctx.state !== 'running') SND.ctx.resume(); } catch (e) {}
+}
+function sndNoise(t, len, vol, freq) {
+  const c = SND.ctx, n = Math.floor(c.sampleRate * len), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const s = c.createBufferSource(); s.buffer = b; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq;
+  const g = c.createGain(); g.gain.value = vol; s.connect(f); f.connect(g); g.connect(c.destination); s.start(t);
+}
+function sndNote(t, hz, len, vol, type) {
+  const c = SND.ctx, o = c.createOscillator(), g = c.createGain(); o.type = type || 'triangle'; o.frequency.value = hz;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + len + .05);
+}
+function sndTick() { if (SND.on && sndReady()) sndNote(SND.ctx.currentTime, 880, .05, .03, 'square'); }
+function sndRoll(sec) {
+  if (!SND.on || !sndReady()) return;
+  const t0 = SND.ctx.currentTime;
+  for (let t = 0; t < sec; t += .05) sndNoise(t0 + t, .045, .05 + .2 * (t / sec), 1900);
+}
+function sndWin() {
+  if (!SND.on || !sndReady()) return;
+  const t = SND.ctx.currentTime + .05;
+  sndNoise(t, 1.6, .3, 5200);
+  [523.25, 659.25, 783.99, 1046.5].forEach((hz, i) => sndNote(t + i * .14, hz, .45, .16));
+  [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(hz => sndNote(t + .62, hz, 1.3, .1));
+}
+
+/* Projector display: read-only, polls the server, animates each new draw once. Open it in its own window and drag it to the second screen. */
+function pageGrandBoard() {
+  document.querySelector('header').style.display = 'none';
+  document.body.style.background = '#FFF8E6';
+  app.className = '';
+  app.innerHTML = `<div class="bd"><div class="bds" id="bds"><div class="bdf" id="bdf"></div>
+    <div class="bdh"><img src="${ECDC_LOGO}" alt="ECDC"><div class="bdm" id="bdm"></div></div>
+    <div class="bdc"><div class="bdk" id="bdk"></div><div class="bdp" id="bdp"></div><div class="bdn" id="bdn"></div><div class="bdu" id="bdu"></div><div class="bdd" id="bdd"></div><div class="bdw" id="bdw">Congratulations!</div></div>
+    <div class="bdr" id="bdr"></div>
+    <canvas class="gcf" id="gcf" width="1920" height="1080" data-cols="#d9a21b,#b3122e,#F2AE00,#0B1F3F"></canvas>
+    <div class="bdchip" id="bdchip">Sound is on. Click anywhere once to enable it.</div></div></div>`;
+  const gen = ++pollGen, G = id => document.getElementById(id), WB = BOOT.page === 'waivedboard', LBL = WB ? 'GIVEAWAY' : 'GRAND PRIZE';
+  const fitStage = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); G('bds').style.transform = `translate(${(innerWidth - 1920 * s) / 2}px,${(innerHeight - 1080 * s) / 2}px) scale(${s})`; };
+  fitStage(); addEventListener('resize', fitStage);
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    const cl = ['w', 'r', 'g', 'w', 'g', 'r', 'w'], gl = ['\u2744', '\u2745', '\u2746']; let h = '';
+    for (let i = 0; i < 38; i++) { const sg = i % 2 ? 1 : -1; h += `<i class="${cl[i % 7]}" style="left:${(i * 53 + 30) % 1880}px;font-size:${22 + (i * 13) % 36}px;--dx:${sg * (40 + (i * 11) % 90)}px;--rot:${sg * (180 + (i * 37) % 360)}deg;animation-duration:${13 + (i * 5) % 14}s;animation-delay:-${(i * 3) % 24}s">${gl[i % 3]}\uFE0E</i>`; }
+    G('bdf').innerHTML = h;
+  }
+  const chip = () => { G('bdchip').style.display = SND.on && !sndReady() ? 'block' : 'none'; };
+  const arm = () => { sndArm(); setTimeout(chip, 300); };
+  document.addEventListener('pointerdown', arm); document.addEventListener('keydown', arm);
+  const isDef = n => /^Grand Prize \d+$/i.test(n || '');
+  const ptext = n => (isDef(n) ? '' : n || '');
+  const fit = (el, txt, max, min) => { el.textContent = txt; let f = max; el.style.fontSize = f + 'px'; while (el.scrollWidth > 1720 && f > min) { f -= 6; el.style.fontSize = f + 'px'; } };
+  const setMain = (k, p, n, d, win, nmax) => {
+    G('bdk').textContent = k; G('bdp').textContent = p; fit(G('bdn'), n, nmax || 210, 70); G('bdd').textContent = d || '';
+    G('bdn').className = 'bdn' + (win ? ' win' : ''); G('bdu').className = 'bdu' + (win ? ' on' : ''); G('bdw').className = 'bdw' + (win ? ' on' : '');
+  };
+  let shown = null, busy = false, data = null, lastGrid = '', pop = 0, popAll = [], batchEnd = 0, batchTxt = null;
+  const idle = () => {
+    const d = data; if (!d || busy) return;
+    const lp = d.last && d.prizes.find(x => x.slot === d.last.slot);
+    if (!d.locked) { setMain('', '', WB ? "ECDC's Giveaway" : 'Grand Prize Raffle', 'Waiting for the draw to start', false, 170); return; }
+    if (batchTxt && d.last && d.last.seq === batchEnd) { setMain(batchTxt.k, '', batchTxt.n, batchTxt.d, true, 190); return; }
+    if (lp && lp.status === 'Won' && lp.seq === d.last.seq && lp.seq <= shown) { setMain(LBL + ' ' + lp.slot, ptext(lp.prize), lp.name, lp.dept, true); return; }
+    if (d.next) { setMain('UP NEXT · ' + LBL + ' ' + d.next.slot, ptext(d.next.prize), 'Get ready…', '', false, 190); return; }
+    setMain('', '', 'Congratulations!', WB ? 'All giveaway prizes have winners' : 'All grand prizes have winners', false, 190);
+  };
+  const grid = () => {
+    const d = data, r = G('bdr');
+    if (!d || !d.locked) { r.innerHTML = ''; lastGrid = ''; G('bdm').innerHTML = ''; return; }
+    const n = d.prizes.length, cols = n <= 5 ? n : Math.ceil(n / 2), rows = n <= 5 ? 1 : 2;
+    const html = `${cols}|${rows}|` + d.prizes.map(p => {
+      const hide = p.status === 'Won' && p.seq > shown, won = p.status === 'Won' && !hide, nx = !busy && d.next && d.next.slot === p.slot;
+      const pt = ptext(p.prize);
+      return `<div class="bdcard ${won ? 'won' : 'open'} ${nx ? 'next' : ''} ${pop === p.slot || popAll.indexOf(p.slot) >= 0 ? 'pop' : ''}"><small>${LBL} ${p.slot}</small>${pt ? `<i>${esc(pt)}</i>` : ''}<b>${won ? esc(p.name) : '?'}</b><span>${won ? esc(p.dept) : hide ? 'Drawing…' : nx ? 'Up next' : 'To be drawn'}</span></div>`;
+    }).join('');
+    const w = d.prizes.filter(p => p.status === 'Won' && p.seq <= shown).length;
+    G('bdm').innerHTML = `<b>${w}</b> of ${n} drawn<small>${WB ? d.names + ' still in the pool' : d.names + ' names · list code ' + esc(d.fp)}</small>`;
+    if (html === lastGrid) return;
+    lastGrid = html; r.style.gridTemplateColumns = `repeat(${cols},1fr)`; r.style.gridTemplateRows = `repeat(${rows},1fr)`; r.className = 'bdr r' + rows;
+    r.innerHTML = html.slice(html.indexOf('|', html.indexOf('|') + 1) + 1);
+  };
+  const spin = (names, fin, done) => {
+    const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches, dur = reduce ? 300 : 5000, t0 = performance.now(), el = G('bdn');
+    const pick = () => { try { const a = new Uint32Array(1); crypto.getRandomValues(a); return names[a[0] % names.length]; } catch (e) { return names[Math.floor(Math.random() * names.length)]; } };
+    sndRoll(dur / 1000);
+    (function t() {
+      const e = performance.now() - t0;
+      if (e >= dur || !names.length) { done(); return; }
+      fit(el, pick(), 190, 70); sndTick(); setTimeout(t, 60 + Math.pow(e / dur, 3) * 420);
+    })();
+  };
+  const apply = () => {
+    const d = data;
+    if (shown === null) shown = d.seq;
+    const fresh = d.prizes.filter(p => p.status === 'Won' && p.seq > shown);
+    if (!busy && fresh.length > 1) {
+      busy = true; const hi = d.seq, ps = fresh.slice().sort((x, y) => x.seq - y.seq);
+      setMain(ps.length + ' ' + (WB ? 'GIVEAWAY' : 'GRAND') + ' PRIZES', '', 'Drawing…', '', false, 190); grid();
+      spin(d.reel.length ? d.reel : ['…'], null, () => {
+        busy = false; shown = hi; popAll = ps.map(p => p.slot); batchEnd = hi;
+        batchTxt = { k: ps.length + ' WINNERS', n: 'Congratulations!', d: 'See the winners below' };
+        setMain(batchTxt.k, '', batchTxt.n, batchTxt.d, true, 190);
+        confettiOn(G('gcf'), 420); sndWin(); grid(); setTimeout(() => { popAll = []; }, 2500);
+      });
+      return;
+    }
+    if (!busy && d.last && d.seq > shown && d.last.seq === d.seq) {
+      busy = true;
+      setMain(LBL + ' ' + d.last.slot, ptext(d.last.prize), 'Drawing…', '', false, 190); grid();
+      spin(d.reel.length ? d.reel : [d.last.name], d.last, () => {
+        busy = false; shown = d.last.seq; pop = d.last.slot;
+        setMain(LBL + ' ' + d.last.slot, ptext(d.last.prize), d.last.name, d.last.dept, true);
+        confettiOn(G('gcf'), d.seq === d.prizes.length || d.last.slot === 1 ? 420 : 200); sndWin(); grid(); setTimeout(() => { pop = 0; }, 2500);
+      });
+      return;
+    }
+    if (!busy && d.seq > shown) shown = d.seq;
+  };
+  const tick = async () => {
+    if (gen !== pollGen) return;
+    try {
+      const d = await call(WB ? 'getWaivedBoard' : 'getGrandBoard', BOOT.bk);
+      if (gen !== pollGen) return;
+      if (!d.ok) { setMain('', '', d.msg, '', false, 60); } else { data = d; SND.on = !!d.sound; chip(); apply(); idle(); grid(); }
+    } catch (e) { G('bdm').innerHTML = '<small>Reconnecting…</small>'; }
+    if (gen === pollGen) setTimeout(tick, 2000);
+  };
+  tick();
+}
+
+let timer = null;
+function render() {
+  if (timer) clearTimeout(timer);
+  pollGen++;
+  document.querySelector('header').style.display = '';
+  app.className = '';
+  document.getElementById('hlogo').src = ECDC_LOGO;
+  document.getElementById('title').textContent = TITLES[BOOT.page];
+  document.getElementById('sub').textContent = BOOT.eventName + (DEMO ? ' · preview' : '');
+  if (DEMO) document.querySelectorAll('#demo a').forEach(a => a.classList.toggle('on', a.hash === '#' + BOOT.page));
+  ({ register: pageRegister, vote: pageVote, judge: pageJudge, judgein: pageJudgeIn, results: pageResults, admin: pageAdmin, grandboard: pageGrandBoard, waivedboard: pageGrandBoard })[BOOT.page]();
+}
+if (DEMO) {
+  const nav = document.getElementById('demo'); nav.hidden = false;
+  nav.innerHTML = '<span>Preview with sample data · nothing is saved ·</span>' +
+    Object.keys(TITLES).map(k => `<a href="#${k}" target="_self">${esc(TITLES[k])}</a>`).join('');
+  const go = () => { const h = location.hash.slice(1); BOOT.page = TITLES[h] ? h : 'register'; render(); };
+  window.addEventListener('hashchange', go);
+  document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); history.replaceState(null, '', a.getAttribute('href')); go(); } });
+  go();
+} else render();
+}
+</script>
+</body>
+</html>
