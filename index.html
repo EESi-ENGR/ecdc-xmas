@@ -186,11 +186,17 @@ const url = (page, extra) => DEMO ? '#' + page : BOOT.baseUrl + '?page=' + page 
 function call(fn, ...args) {
   if (DEMO) return new Promise(res => setTimeout(() => res(JSON.parse(JSON.stringify(MOCK[fn](...args)))), 250));
   return new Promise((resolve, reject) => {
-    let tries = 0;
+    let tries = 0, busy = 0;
+    /* "Server is busy" means the sheet lock was taken and nothing was saved, so it is safe to try again. Many phones at once spread out with a random wait. */
     const go = () => fetch(API_URL, { method: 'POST', redirect: 'follow', credentials: 'omit', body: JSON.stringify({ fn, args }) })
       .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(j => { if (j && j.__err) throw new Error(j.__err); resolve(j ? j.r : null); })
-      .catch(err => { if (++tries < 4) setTimeout(go, 700 * tries + Math.random() * 800); else reject(err); });
+      .then(j => {
+        if (j && j.__err) throw new Error(j.__err);
+        const r = j ? j.r : null;
+        if (r && r.ok === false && /server is busy/i.test(String(r.msg || '')) && ++busy <= 12) { setTimeout(go, 800 + Math.random() * 400 * (busy + 2)); return; }
+        resolve(r);
+      })
+      .catch(err => { if (++tries < 6) setTimeout(go, 700 * tries + Math.random() * 1200); else reject(err); });
     go();
   });
 }
